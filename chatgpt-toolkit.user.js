@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ChatGPT Toolkit
 // @namespace    local.override.chatgpt-toolkit
-// @version      1.2.1
+// @version      1.2.2
 // @description  Local navigation, bookmarks, token estimates and best-effort text/image exports.
 // @match        https://chatgpt.com/*
 // @match        https://chat.openai.com/*
@@ -233,7 +233,7 @@
     .map-list{display:grid;gap:2px;padding:3px;min-width:0}.map-marker{display:flex;align-items:center;gap:7px;width:100%;min-width:0;text-align:left;padding:4px 7px;background:var(--editor);border-color:transparent;border-radius:4px}.map-marker[data-visible=true]{border-color:#6698d9;background:var(--control)}.map-number{flex:0 0 36px;font-size:10px;color:var(--muted)}.map-track{flex:1;min-width:0;display:flex;align-items:center;gap:6px;min-height:14px}.map-marker[data-role=user] .map-track{justify-content:flex-start}.map-label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}.map-marker[data-role=user] .map-label{font-weight:650;color:var(--heading)}.map-bar{display:block;flex:none;min-width:4px;background:#8090a5;border-radius:2px;opacity:.9}.map-marker[data-role=user] .map-bar{background:#6698d9}.map-flags{flex:0 0 36px;text-align:right;font-size:11px;color:var(--muted)}.map-bookmark{color:#d3a64c}.map-legend{font-size:11px;color:var(--muted);line-height:1.4}.map-legend:empty{display:none}.palette-results{overflow:auto;min-height:0;display:grid;gap:5px}.palette-results button{text-align:left;min-width:0;overflow-wrap:anywhere}.palette-results button[aria-selected=true]{background:var(--accent);outline:1px solid var(--border)}#noteDialog textarea{min-height:120px;max-height:45vh}#noteDialog .formbody{display:grid;gap:8px;align-content:start}.advanced-note-control{white-space:nowrap}
     @media(max-width:480px){.nav-item{grid-template-columns:repeat(4,minmax(0,1fr))}.map-number{flex-basis:28px}.map-flags{flex-basis:28px}}
     .dialog-grip{position:absolute;bottom:2px;right:3px;width:19px;height:19px;padding:0;border:0;background:transparent;cursor:nwse-resize;touch-action:none;color:var(--muted);font-size:15px}.navigator .head{cursor:move;touch-action:none}.navigator .head button{cursor:pointer}.navigator{min-height:0}.navigator[data-custom] .nav-results{max-height:none}.navigator[data-custom] .formbody{min-height:0}.navigator .dialog-grip:focus-visible{outline:2px solid var(--border)}.panel [hidden]{display:none!important}.help-text{font-size:12px;line-height:1.55;color:var(--muted)}.help-text p{margin:4px 0 8px}.settings-group .field input[type=checkbox]{cursor:pointer}
-</style><div class="panel"><div class="head"><span class="name">ChatGPT Toolkit 1.2.1</span><button id="min" title="Toggle toolkit">−</button></div><div class="body">
+</style><div class="panel"><div class="head"><span class="name">ChatGPT Toolkit 1.2.2</span><button id="min" title="Toggle toolkit">−</button></div><div class="body">
   <div id="totals" class="status">Waiting for messages…</div><div id="draft" class="status">Draft: ~0 tokens</div><div id="breakdown" class="ov-breakdown"></div>
   <div class="row" id="navigationRow"><button id="top" title="Go to oldest loaded message">↑ Top</button><button id="bottom">↓ Bottom</button><button id="collapse">Collapse</button></div>
   <div class="row" id="advancedRow"><button id="previousPrompt" title="Previous user prompt">↑ Prompt</button><button id="nextPrompt" title="Next user prompt">↓ Prompt</button><button id="palette" title="Command palette (Ctrl+Alt+P)">Commands</button></div>
@@ -266,7 +266,7 @@
   </section><section class="settings-group" aria-label="Help"><h3>Help</h3><div id="helpText" class="help-text"></div>
   </section></div></section>
   <section id="exportDialog" class="navigator tools-dialog" role="dialog" aria-label="Export preview" hidden><div class="head"><span>Export preview / selection</span><button id="previewClose">Close</button></div><div class="formbody"><div id="verification" class="nav-note"></div><label class="field"><span>Selection</span><select id="scope"><option value="all">All messages</option><option value="range">Message range</option><option value="marks">Bookmarks</option></select></label><div class="range-grid"><label class="field"><span>From</span><input id="rangeFrom" type="number" min="1" value="1"></label><label class="field"><span>To</span><input id="rangeTo" type="number" min="1" value="1"></label></div><label class="field"><span>Format</span><select id="previewFormat"><option value="md">Markdown</option><option value="json">JSON</option><option value="txt">Text</option><option value="zip">Markdown + images ZIP</option><option value="code">Code ZIP</option></select></label><div id="selectionCount" class="nav-note"></div><textarea id="previewText" readonly aria-label="Export preview"></textarea><div class="action-grid"><button id="previewSave" class="primary">Download selection</button><button id="previewCopy">Copy Markdown</button></div></div></section>
-  <section id="paletteDialog" class="navigator" role="dialog" aria-label="Command palette" hidden><div class="head"><span>Command palette</span><button id="paletteClose">Close</button></div><input id="commandQuery" type="search" placeholder="Search toolkit commands…" aria-label="Search commands"><div class="nav-note">Arrow keys to select · Enter to run · Esc to close</div><div id="commandResults" class="palette-results" role="listbox" aria-label="Commands"></div></section>
+  <section id="paletteDialog" class="navigator" role="dialog" aria-label="Command palette" hidden><div class="head"><span>Command palette</span><button id="paletteClose">Close</button></div><input id="commandQuery" type="search" placeholder="Search toolkit commands…" aria-label="Search commands"><div class="nav-note">Arrow keys to select · Enter to run · Esc to close</div><div id="commandResults" class="palette-results" role="listbox" aria-label="Commands"></div><div class="row"><button id="commandRun" class="primary" disabled>Run selected command</button></div><div id="commandStatus" class="nav-note" aria-live="polite"></div></section>
   <section id="noteDialog" class="navigator tools-dialog" role="dialog" aria-label="Private message note" hidden><div class="head"><span>Private message note</span><button id="noteClose">Close</button></div><div class="formbody"><div id="noteContext" class="nav-note"></div><textarea id="noteText" maxlength="2000" aria-label="Message note" placeholder="Your private note…"></textarea><div class="nav-note">Local to this browser · 2,000 characters maximum · not included in exports or backups.</div><div id="noteStatus" class="nav-note" aria-live="polite"></div><div class="action-grid"><button id="noteSave" class="primary">Save note</button><button id="noteDelete">Delete note</button></div></div></section>`;
   document.body.append(host);
   const $ = id => shadow.getElementById(id);
@@ -307,12 +307,13 @@
     }
     return {right: Math.max(right, r.right + 24), bottom};
   }
+  let navGeneration = 0, navigating = false, promptAnchor=null;
   let visibleChatRoute = null, lastUnsupportedRoute = ''; 
   function dock() {
     const nodes = messages(), path = location.pathname;
     // Keep the empty composer and landing pages completely free of toolkit UI.
     // A running scan may briefly encounter an empty virtualized transcript.
-    const hasChat = nodes.length > 0 || (exporting && route === path && visibleChatRoute === path);
+    const hasChat = nodes.length > 0 || ((exporting||navigating) && route === path && visibleChatRoute === path);
     if (!hasChat) {
       if(path.includes('/c/')&&lastUnsupportedRoute!==path){lastUnsupportedRoute=path;console.info('[ChatGPT Toolkit] No messages detected yet. If a loaded chat remains unsupported, refresh and check the layout.');}
       visibleChatRoute = null;
@@ -384,13 +385,13 @@
   $('auto').onchange = () => { prefs.autoCollapse = $('auto').checked; savePrefs(); if (!prefs.autoCollapse) { for (const n of messages()) if (role(n) === 'assistant') { collapsed.delete(key(n)); expanded.add(key(n)); } } schedule(); };
   $('wheel').onchange = () => { prefs.wheel = $('wheel').checked; savePrefs(); stopWheel(); };
   $('format').onchange = () => { prefs.format = $('format').value; savePrefs(); };
-  let navGeneration = 0, navigating = false;
+  // Navigation state declared before the first dock measurement.
   function stopNavigation() { navGeneration++; navigating = false; }
   function cancelRestore(){clearTimeout(restoreTimer);clearTimeout(positionTimer);restoring=false;}
   function scrollInstant(s, top) { s.scrollTo({top, behavior:'instant'}); }
   async function navigateEdge(bottom) {
     if (!messages().length) return say('No messages detected.');
-    stopWheel();cancelRestore(); const generation = ++navGeneration, path = location.pathname;
+    promptAnchor=null;stopWheel();cancelRestore(); const generation = ++navGeneration, path = location.pathname;
     navigating = true; let stable = 0, previous = '';
     say(bottom ? 'Finding end…' : 'Finding beginning…');
     try {
@@ -421,7 +422,7 @@
   const countCache=new WeakMap();
   function update() {
     pending = false;
-    if (route !== location.pathname) { stopNavigation();route = location.pathname; closeAdvanced();previewData=null; $('settingsDialog').hidden=true;$('exportDialog').hidden=true;requestRestore(route); observed.clear(); roles.clear(); indexed=[]; indexComplete=false; indexWarning=""; $('nav').hidden=true; collapsed.clear(); expanded.clear(); allCollapsed = false; $('collapse').textContent = 'Collapse'; if (exporting) cancelled = true; }
+    if (route !== location.pathname) { stopNavigation();promptAnchor=null;route = location.pathname; closeAdvanced();previewData=null; $('settingsDialog').hidden=true;$('exportDialog').hidden=true;requestRestore(route); observed.clear(); roles.clear(); indexed=[]; indexComplete=false; indexWarning=""; $('nav').hidden=true; collapsed.clear(); expanded.clear(); allCollapsed = false; $('collapse').textContent = 'Collapse'; if (exporting) cancelled = true; }
     if (!exporting) {
       for (const n of messages()) {
         const id = key(n), raw=n.textContent, old=countCache.get(n); const t=old?.raw===raw&&old.rev===tokenRevision?old.text:clean(n).textContent.trim();const count=old?.raw===raw&&old.rev===tokenRevision?old.count:estimate(t);countCache.set(n,{raw,text:t,count,rev:tokenRevision});
@@ -481,6 +482,7 @@
   }
   document.addEventListener('wheel', e => {
     if (navigating) stopNavigation();
+    if(!e.composedPath().includes(host))promptAnchor=null;
     if (host.style.display === 'none' || !prefs.wheel || exporting || e.ctrlKey || e.shiftKey || e.metaKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || !e.deltaY || e.deltaMode === 2) return;
     const s = scroller(); const target = e.target instanceof Element ? e.target : null;
     if (!target || !main().contains(target) || !s || !s.contains(target) || target.closest('textarea,input,[contenteditable="true"]')) return;
@@ -495,8 +497,8 @@
     wheelTarget = Math.max(0, Math.min(max, wheelPosition+backlog, Math.max(wheelPosition-backlog,wheelTarget+delta)));
     if (!wheelFrame) wheelFrame = requestAnimationFrame(animateWheel);
   }, { passive: false });
-  document.addEventListener('pointerdown', () => { stopWheel(); stopNavigation(); }, true);
-  document.addEventListener('keydown', e => { if (['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].includes(e.key)) { stopWheel(); stopNavigation(); } }, true);
+  document.addEventListener('pointerdown', e => { stopWheel(); stopNavigation();if(!e.composedPath().includes(host))promptAnchor=null; }, true);
+  document.addEventListener('keydown', e => { if (!e.composedPath().includes(host)&&['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].includes(e.key)&&!e.target?.closest?.('input,textarea,select,[contenteditable=true]')) { promptAnchor=null;stopWheel(); stopNavigation(); } }, true);
 
   let positionTimer=0, restoreTimer=0, restoring=false;
   function rememberPosition(){if(!prefs.scrollMemory||restoring||exporting||navigating||route!==location.pathname||!route.includes('/c/')||!messages().length)return;const s=scroller(),sr=s.getBoundingClientRect(),n=messages().find(x=>x.getBoundingClientRect().bottom>Math.max(0,sr.top));positions[route]={top:s.scrollTop,anchor:n?key(n):null,offset:n?n.getBoundingClientRect().top-sr.top:0,at:Date.now()};const keys=Object.keys(positions).sort((a,b)=>positions[b].at-positions[a].at);for(const k of keys.slice(200))delete positions[k];store(positionsKey,positions);}
@@ -569,7 +571,7 @@
       const target=b.height>height*.82?v.top+Math.min(80,height*.13):(v.top+v.bottom-b.height)/2;
       const delta=b.top-target,max=Math.max(0,sc.scrollHeight-sc.clientHeight);
       const next=Math.max(0,Math.min(max,sc.scrollTop+delta));
-      if(Math.abs(next-sc.scrollTop)>4){scrollInstant(sc,next);stable=0;}else if(++stable>=2){schedule();say('Jumped to message.');return true;}
+      if(Math.abs(next-sc.scrollTop)>4){scrollInstant(sc,next);stable=0;}else if(++stable>=2&&b.bottom>v.top&&b.top<v.bottom){schedule();say('Jumped to message.');return true;}
       await sleep(150);
     }
     if(ctx.valid()){const n=messages().find(x=>key(x)===id);if(n){const v=scrollBounds(scroller()),b=n.getBoundingClientRect();if(b.bottom>v.top&&b.top<v.bottom){schedule();say('Message visible; layout may still be settling.');return true;}}}
@@ -585,7 +587,7 @@
     return 0;
   }
   async function jumpTo(id){
-    if(exporting||route!==location.pathname)return;$('nav').hidden=true;
+    if(exporting||route!==location.pathname)return;$('nav').hidden=true;promptAnchor=null;
     const ctx=navContext();const originalScroller=scroller(),originalTop=originalScroller.scrollTop;
     try{
       if(messages().some(n=>key(n)===id)&&await settleMessage(id,ctx))return;
@@ -679,7 +681,7 @@
   $('backup').onclick=()=>download('chatgpt-toolkit-settings.json',JSON.stringify(snapshot(),null,2),'application/json');$('restore').onclick=()=>$('backupFile').click();
   $('backupFile').onchange=async()=>{try{const f=$('backupFile').files[0];if(!f)return;if(f.size>2*1024*1024)throw Error('Backup too large');const d=JSON.parse(await f.text());if(d.version!==1||!d.prefs||!d.bookmarks||typeof d.bookmarks!=='object')throw Error('Invalid backup');if(!confirm('Replace toolkit preferences, bookmarks and scroll history with this backup?'))return;recoverySnapshot(true);const next={...prefs};for(const k of ['autoCollapse','wheel','scrollMemory','preview','shortcuts','autoBackup','dialogMemory'])if(typeof d.prefs[k]==='boolean')next[k]=d.prefs[k];if(['md','txt','json','zip','code'].includes(d.prefs.format))next.format=d.prefs.format;if(['estimate','bpe'].includes(d.prefs.tokenizer))next.tokenizer=d.prefs.tokenizer;const keys=['toggleKey','navKey','exportKey','collapseKey'],values=keys.map(k=>d.prefs[k]);if(values.every(x=>typeof x==='string'&&/^[A-Z]$/.test(x))&&new Set(values).size===4)keys.forEach((k,i)=>next[k]=values[i]);const validRoute=k=>k.startsWith('/')&&!['__proto__','constructor','prototype'].includes(k);const bm=Object.fromEntries(Object.entries(d.bookmarks).filter(([k,v])=>validRoute(k)&&Array.isArray(v)).map(([k,v])=>[k,v.filter(x=>typeof x==='string').slice(0,10000)]));const nm=Object.fromEntries(Object.entries(d.names||{}).filter(([k,v])=>validRoute(k)&&v&&typeof v==='object').map(([k,v])=>[k,Object.fromEntries(Object.entries(v).filter(([id,t])=>bm[k]?.includes(id)&&typeof t==='string').map(([id,t])=>[id,t.slice(0,120)]))]));const ps=Object.fromEntries(Object.entries(d.positions||{}).filter(([k,v])=>validRoute(k)&&v&&Number.isFinite(v.top)&&Number.isFinite(v.offset)&&Number.isFinite(v.at)&&(v.anchor===null||typeof v.anchor==='string')).slice(0,200));if(['dark','light','system'].includes(d.prefs.theme))next.theme=d.prefs.theme;if(Array.isArray(d.prefs.hiddenFeatures))next.hiddenFeatures=d.prefs.hiddenFeatures.filter(k=>Object.hasOwn(featureLabels,k));geometry=Object.fromEntries(Object.entries(d.geometry||{}).filter(([k,g])=>dialogs.includes(k)&&g&&['x','y','w','h'].every(a=>Number.isFinite(g[a]))&&g.w>0&&g.h>0));store(geometryKey,geometry);prefs=next;bookmarks=bm;names=nm;positions=ps;savePrefs();store(bookmarkKey,bookmarks);store(namesKey,names);store(positionsKey,positions);syncSettings();for(const id of dialogs)applyGeometry($(id),geometry[id]);resetTokenCounts();$('diagnostic').textContent='Backup imported.';}catch(e){$('diagnostic').textContent='Import failed: '+e.message;}finally{$('backupFile').value='';}};
   $('clearPositions').onclick=()=>{positions={};store(positionsKey,positions);queueBackup();$('diagnostic').textContent='Scroll history cleared.';};
-  $('diagnose').onclick=()=>{const ns=messages(),sc=scroller();$('diagnostic').textContent=`Toolkit 1.2.1\nLayout: ${layout}\nDetected: ${ns.length}; unique IDs: ${new Set(ns.map(key)).size}; fallback IDs: ${ns.filter(n=>key(n).includes('fallback-')).length}\nScroller: ${sc.tagName} (${sc.clientHeight}/${sc.scrollHeight}px)\nRight gutter: ${available}px\nIndex: ${indexed.length}; ${indexComplete?'both ends reached':'partial/unverified'}\nToken method: ${tokenMethod()}\nVocabulary: ${vocabState}\nTheme: ${prefs.theme}\nRecovery snapshots: ${readObject(recoveryKey).entries?.length||0}\n${ns.length?'Supported message layout detected.':'No supported message layout found. Try refreshing an existing chat.'}`;};
+  $('diagnose').onclick=()=>{const ns=messages(),sc=scroller();$('diagnostic').textContent=`Toolkit 1.2.2\nLayout: ${layout}\nDetected: ${ns.length}; unique IDs: ${new Set(ns.map(key)).size}; fallback IDs: ${ns.filter(n=>key(n).includes('fallback-')).length}\nScroller: ${sc.tagName} (${sc.clientHeight}/${sc.scrollHeight}px)\nRight gutter: ${available}px\nIndex: ${indexed.length}; ${indexComplete?'both ends reached':'partial/unverified'}\nToken method: ${tokenMethod()}\nVocabulary: ${vocabState}\nTheme: ${prefs.theme}\nRecovery snapshots: ${readObject(recoveryKey).entries?.length||0}\n${ns.length?'Supported message layout detected.':'No supported message layout found. Try refreshing an existing chat.'}`;};
 
   // Advanced navigation: uses the existing in-memory transcript index, never an API.
   function viewportMessages(){
@@ -719,33 +721,68 @@
     else updateMapViewport();
   }
   document.addEventListener('scroll',()=>{if($('nav').hidden||tab!=='map'||exporting||mapFrame)return;mapFrame=requestAnimationFrame(()=>{mapFrame=0;updateMapViewport();});},true);
+  // Keep prompt identity separate from pixel position.
+  function promptSample(){
+    return messages().map(n=>({id:key(n),role:role(n),turn:turnIndex(n),box:n.getBoundingClientRect()}));
+  }
+  function visibleIn(box,v){return box.bottom>v.top&&box.top<v.bottom;}
+  function promptAnchorIndex(sample,sc,v){
+    if(promptAnchor?.route===route&&promptAnchor.sc===sc&&Math.abs(sc.scrollTop-promptAnchor.top)<90){
+      const i=sample.findIndex(x=>x.id===promptAnchor.id);
+      if(i>=0&&visibleIn(sample[i].box,v))return i;
+    }
+    const line=(v.top+v.bottom)/2;
+    const i=sample.findIndex(x=>x.box.top<=line&&x.box.bottom>=line);
+    return i>=0?i:null;
+  }
+  async function landPrompt(item,ctx){
+    if(!ctx.valid())return false;
+    const sc=scroller();
+    promptAnchor={id:item.id,route,sc,top:sc.scrollTop};
+    const pending=settleMessage(item.id,ctx);promptAnchor.top=sc.scrollTop;
+    const ok=await pending;
+    if(ctx.valid()&&ok){promptAnchor={id:item.id,route,sc:scroller(),top:scroller().scrollTop};return true;}
+    if(ctx.valid())promptAnchor=null;return false;
+  }
   async function stepPrompt(direction){
     if(exporting||route!==location.pathname||!messages().length)return;
-    const ctx=navContext();const originalScroller=scroller(),originalTop=originalScroller.scrollTop;
+    const ctx=navContext(),originalScroller=scroller(),originalTop=originalScroller.scrollTop;
+    const initial=promptSample(),v=scrollBounds(originalScroller),line=(v.top+v.bottom)/2;
+    const anchor=promptAnchorIndex(initial,originalScroller,v),origin=anchor===null?null:initial[anchor];
+    const ordered=direction>0?initial:[...initial].reverse();
+    const nearest=ordered.find(x=>x.role==='user'&&(anchor!==null?direction*(initial.indexOf(x)-anchor)>0:direction>0?x.box.top>line:x.box.bottom<line));
+    const seen=new Set(initial.map(x=>x.id));
+    let previous=initial,stable=0,last='';
     try{
-      const v=scrollBounds(originalScroller),line=(v.top+v.bottom)/2;
-      const starting=messages().filter(n=>role(n)==='user').map(n=>({id:key(n),b:n.getBoundingClientRect()}));
-      // A centered/visible current prompt is not the next prompt, even if its text is tall.
-      const current=starting.filter(x=>x.b.top<=line&&x.b.bottom>=line).sort((a,b)=>b.b.top-a.b.top)[0];
-      const nearest=starting.filter(x=>x.id!==current?.id&&(direction>0?x.b.top>line+8:x.b.bottom<line-8)).sort((a,b)=>direction*(a.b.top-b.b.top))[0];
-      if(nearest&&await settleMessage(nearest.id,ctx))return;
-      let stable=0,last='';
+      if(nearest&&await landPrompt(nearest,ctx))return;
+      if(!ctx.valid())return;
       say(direction>0?'Looking for the next prompt…':'Looking for the previous prompt…');
-      for(let i=0;i<160&&ctx.valid();i++){
-        const sc=scroller(),max=Math.max(0,sc.scrollHeight-sc.clientHeight),top=sc.scrollTop;
-        const sig=top+':'+max+':'+messages().map(key).join('|');
-        stable=sig===last?stable+1:0;last=sig;if(stable>=5)break;
-        const before=new Set(messages().filter(n=>role(n)==='user').map(key));
-        scrollInstant(sc,Math.max(0,Math.min(max,top+direction*Math.max(80,sc.clientHeight*.55))));
-        await sleep(220);if(!ctx.valid())return;
-        const view=scrollBounds(scroller()),middle=(view.top+view.bottom)/2;
-        const candidates=messages().filter(n=>role(n)==='user'&&key(n)!==current?.id).map(n=>({id:key(n),b:n.getBoundingClientRect()})).filter(x=>{
-          const visible=x.b.bottom>view.top&&x.b.top<view.bottom;
-          return visible&&(!before.has(x.id)||(direction>0?x.b.bottom>middle-8:x.b.top<middle+8));
-        }).sort((a,b)=>direction*(a.b.top-b.b.top));
-        if(candidates.length&&await settleMessage(candidates[0].id,ctx))return;
+      for(let i=0;i<240&&ctx.valid();i++){
+        const sc=messages().length?scroller():originalScroller;
+        if(!sc.isConnected)break;
+        const max=Math.max(0,sc.scrollHeight-sc.clientHeight),top=sc.scrollTop;
+        const sig=top+':'+max+':'+previous.map(x=>x.id).join('|');
+        stable=sig===last?stable+1:0;last=sig;if(stable>=8)break;
+        scrollInstant(sc,Math.max(0,Math.min(max,top+direction*Math.max(60,sc.clientHeight*.42))));
+        await sleep(280);if(!ctx.valid())return;
+        const sample=promptSample();if(!sample.length)continue;
+        const currentView=scrollBounds(sc),oldIds=new Set(previous.map(x=>x.id));
+        const overlap=sample.map((x,j)=>oldIds.has(x.id)?j:-1).filter(j=>j>=0);
+        const frontier=overlap.length?(direction>0?Math.max(...overlap):Math.min(...overlap)):null;
+        const knownTurns=previous.map(x=>x.turn).filter(t=>t!==null);
+        const turnBoundary=knownTurns.length?(direction>0?Math.max(...knownTurns):Math.min(...knownTurns)):null;
+        const candidates=sample.filter((x,j)=>{
+          if(x.role!=='user'||seen.has(x.id)||x.id===origin?.id)return false;
+          if(origin?.turn!=null&&x.turn!=null&&direction*(x.turn-origin.turn)<=0)return false;
+          if(frontier!==null)return direction*(j-frontier)>0;
+          if(turnBoundary!==null&&x.turn!==null)return direction*(x.turn-turnBoundary)>0;
+          return visibleIn(x.box,currentView)&&direction*(sc.scrollTop-top)>0;
+        });
+        for(const x of sample)seen.add(x.id);previous=sample;
+        if(direction<0)candidates.reverse();
+        if(candidates.length&&await landPrompt(candidates[0],ctx))return;
       }
-      if(ctx.valid()){if(scroller()===originalScroller)scrollInstant(originalScroller,originalTop);say('No '+(direction>0?'later':'earlier')+' prompt found within navigation limit.');}
+      if(ctx.valid()){if(originalScroller.isConnected)scrollInstant(originalScroller,originalTop);say('No '+(direction>0?'later':'earlier')+' prompt found within navigation limit.');}
     }finally{finishNavigation(ctx);}
   }
   $('previousPrompt').onclick=()=>stepPrompt(-1);$('nextPrompt').onclick=()=>stepPrompt(1);
@@ -776,24 +813,46 @@
     ['Export chat','download transcript',()=>$('export').click()],['Preview / select export','range bookmarks',()=>$('preview').click()],
     ['Toolkit settings','preferences customization',()=>$('settings').click()]
   ];
-  let commandMatches=[],commandIndex=0;
+  let commandMatches=[],commandIndex=0,commandRunning=false;
   function highlightCommand(scroll=false){
     const buttons=[...$('commandResults').querySelectorAll('button')];buttons.forEach((b,i)=>b.setAttribute('aria-selected',String(i===commandIndex)));
-    if(scroll)buttons[commandIndex]?.scrollIntoView({block:'nearest'});
+    $('commandRun').disabled=!commandMatches[commandIndex];
+    if(scroll&&buttons[commandIndex]){
+      const box=buttons[commandIndex].getBoundingClientRect(),list=$('commandResults'),area=list.getBoundingClientRect();
+      if(box.top<area.top)list.scrollTop-=area.top-box.top;else if(box.bottom>area.bottom)list.scrollTop+=box.bottom-area.bottom;
+    }
   }
   function runCommand(i){
-    const item=commandMatches[i];if(!item||exporting||route!==location.pathname||$('paletteDialog').hidden)return;closeAdvanced();item[2]();
+    const item=commandMatches[i];
+    if(commandRunning||!item||exporting||route!==location.pathname||$('paletteDialog').hidden)return;
+    commandRunning=true;
+    try{closeAdvanced();say('Running: '+item[0]);item[2]();}
+    catch(err){$('paletteDialog').hidden=false;$('commandStatus').textContent='Command failed: '+(err?.message||'unknown error');}
+    finally{commandRunning=false;}
   }
+  const normalizeCommand=value=>value.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
   function renderCommands(){
-    const words=$('commandQuery').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
-    commandMatches=commandActions.filter(c=>words.every(w=>(c[0]+' '+c[1]).toLowerCase().includes(w)));commandIndex=0;
+    const query=normalizeCommand($('commandQuery').value),words=query.split(/\s+/).filter(Boolean);
+    commandMatches=commandActions.map((c,i)=>({c,i,title:normalizeCommand(c[0]),all:normalizeCommand(c[0]+' '+c[1])})).filter(x=>words.every(w=>x.all.includes(w))).sort((a,b)=>(b.title===query)-(a.title===query)||(b.title.startsWith(query))-(a.title.startsWith(query))||a.i-b.i).map(x=>x.c);commandIndex=0;
     const result=$('commandResults');result.replaceChildren();
-    for(const [i,c] of commandMatches.entries()){const b=document.createElement('button');b.type='button';b.textContent=c[0];b.setAttribute('role','option');b.onclick=()=>runCommand(i);result.append(b);}
-    if(!commandMatches.length){const e=document.createElement('div');e.textContent='No matching commands.';result.append(e);}highlightCommand();
+    for(const [i,c] of commandMatches.entries()){const b=document.createElement('button');b.type='button';b.textContent=c[0];b.setAttribute('role','option');b.onclick=e=>{e.preventDefault();e.stopPropagation();commandIndex=i;runCommand(i);};result.append(b);}
+    if(!commandMatches.length){const e=document.createElement('div');e.textContent='No matching commands.';result.append(e);}
+    $('commandStatus').textContent=commandMatches.length+' matching command'+(commandMatches.length===1?'':'s');highlightCommand();
   }
-  $('palette').onclick=()=>{if(exporting||route!==location.pathname||!messages().length)return;closeAdvanced();$('nav').hidden=true;$('settingsDialog').hidden=true;$('exportDialog').hidden=true;previewData=null;$('commandQuery').value='';$('paletteDialog').hidden=false;renderCommands();$('commandQuery').focus();};
-  $('paletteClose').onclick=closeAdvanced;$('commandQuery').oninput=renderCommands;
-  $('commandQuery').onkeydown=e=>{if(!commandMatches.length)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();e.stopPropagation();commandIndex=(commandIndex+(e.key==='ArrowDown'?1:-1)+commandMatches.length)%commandMatches.length;highlightCommand(true);}else if(e.key==='Enter'){e.preventDefault();e.stopPropagation();runCommand(commandIndex);}};
+  $('palette').onclick=()=>{if(exporting||route!==location.pathname||!messages().length)return;closeAdvanced();$('nav').hidden=true;$('settingsDialog').hidden=true;$('exportDialog').hidden=true;previewData=null;$('commandQuery').value='';$('paletteDialog').hidden=false;renderCommands();$('commandQuery').focus({preventScroll:true});};
+  $('paletteClose').onclick=closeAdvanced;
+  $('commandQuery').addEventListener('input',e=>{e.stopPropagation();renderCommands();});
+  $('commandRun').onclick=()=>runCommand(commandIndex);
+  window.addEventListener('keydown',e=>{
+    if($('paletteDialog').hidden||!e.composedPath().includes($('paletteDialog'))||e.isComposing)return;
+    const key=e.key;if(!['ArrowDown','ArrowUp','Enter','Escape'].includes(key))return;
+    if(key==='Enter'&&!e.composedPath().includes($('commandQuery'))&&!e.composedPath().includes($('commandResults')))return;
+    e.preventDefault();e.stopImmediatePropagation();
+    if(key==='Escape'){closeAdvanced();return;}
+    if(!commandMatches.length)return;
+    if(key==='Enter'){if(e.repeat)return;const active=shadow.activeElement,buttons=[...$('commandResults').querySelectorAll('button')],idx=buttons.indexOf(active);runCommand(idx>=0?idx:commandIndex);}
+    else{commandIndex=(commandIndex+(key==='ArrowDown'?1:-1)+commandMatches.length)%commandMatches.length;highlightCommand(true);$('commandQuery').focus({preventScroll:true});}
+  },true);
 
   $('export').onclick = async () => {
     if (exporting) { cancelled = true; say('Stopping…'); return; }
