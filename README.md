@@ -1,4 +1,4 @@
-# ChatGPT Toolkit 1.2.0
+# ChatGPT Toolkit 1.2.1
 
 A self-contained Violentmonkey userscript for ChatGPT, with local conversation navigation, exports and productivity tools. No API keys, remote scripts, telemetry, or server-side transcript access.
 
@@ -74,5 +74,12 @@ Optional tokenizer comparison: install `tiktoken`, download the official vocabul
 
 - Navigator → Minimap: click a token-scaled message marker to jump. Blue markers are prompts, gray markers are replies; outlined markers intersect the viewport, stars mark bookmarks, N marks notes. Scan entire chat for unloaded messages; a partial index is labeled, not treated as complete. The map is a message-level overview, not a pixel-accurate scrollbar.
 - ↑/↓ Prompt in the dock: move to the previous or next indexed user message relative to the viewport center. Scan when an unloaded prompt is not indexed. The advanced control row can be hidden in Settings.
-- Commands button, or Alt+Shift+P when not assigned to an existing shortcut and outside editable fields: search actions, choose with arrows and Enter, Escape closes the dialog.
+- Commands button, or Ctrl+Alt+P outside editable fields: search actions, choose with arrows and Enter, Escape closes the dialog.
 - Note next to a message or in Navigator: edit up to 2,000 characters of private text. Search includes notes; the Notes tab filters indexed messages with notes. Notes are stored locally by conversation route and message ID, and can be deleted individually or cleared in Settings. Notes are separate from exports, settings backups and recovery snapshots; clearing site storage deletes them. Fallback message IDs may change. Site-local storage is not encrypted or a secure vault.
+
+## 1.2.1 navigation reliability
+
+- Prompt buttons search in the requested direction and load nearby virtualized turns without requiring a full scan. Searches are bounded and cancellable by clicking, scrolling or navigation keys.
+- Indexed message jumps search toward the target instead of restarting at the top. Align the chat scroller directly, with bounded layout-settling retries; failed searches report uncertainty rather than jumping indefinitely.
+- The minimap includes readable message excerpts and small token-size indicators. The Commands button remains available if Ctrl+Alt+P conflicts with local shortcuts.
+- Dock sizing measures rich content and growing composer containers, and constrains the panel to the available gutter unless explicitly opened as an overlay.
