@@ -1,3 +1,7 @@
+# 1.2.0 validation
+
+- Added offline Chromium fixture for minimap, prompt stepping, command palette, private notes, route isolation and export privacy. Existing suites remain required. GitHub Actions results and live Firefox acceptance are pending.
+
 # 1.1.1 validation
 
 - Runtime code differs from 1.1.0 only in its three version labels. Release checks now verify LF source, visible version labels and inclusion of `.gitattributes`.
