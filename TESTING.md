@@ -1,9 +1,14 @@
+# 1.1.1 validation
+
+- Runtime code differs from 1.1.0 only in its three version labels. Release checks now verify LF source, visible version labels and inclusion of `.gitattributes`.
+- GitHub Actions regression and draft release checks are required before publication; actual Violentmonkey upgrade, Firefox behavior and reference tokenizer parity still require verification.
+
 # 1.1.0 validation
 
 - Node syntax, offline release asset/checksum/tag/repository validation, and core browser fixture: PASS.
 - Compared runtime source to 1.0.2: identical after normalizing version labels. Prior 1.0.2 results are below; not all suites were rerun for this metadata-only release.
 - Two screenshots captured from a synthetic offline Chromium fixture.
-- GitHub Actions execution, actual remote auto-updates, live Firefox, and reference tokenizer parity: unverified.
+- Hosted GitHub Actions: both workflows passed, including draft release creation. Actual remote auto-updates, live Firefox, and reference tokenizer parity: unverified.
 
 # 1.0.2 validation
 
