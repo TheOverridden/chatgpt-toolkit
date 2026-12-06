@@ -18,7 +18,7 @@ def build(tag,repo,out):
     out.mkdir(parents=True,exist_ok=True)
     script=out/f'{NAME}.user.js'; meta=out/f'{NAME}.meta.js'; archive=out/f'{NAME}-{tag}.zip'
     script.write_bytes(raw); meta.write_bytes(header.group().encode())
-    files=[ROOT/n for n in ['chatgpt-toolkit.user.js','README.md','CHANGELOG.md','TESTING.md','LICENSE','RELEASING.md','CONTRIBUTING.md','SECURITY.md','.gitignore']]
+    files=[ROOT/n for n in ['chatgpt-toolkit.user.js','README.md','CHANGELOG.md','TESTING.md','LICENSE','RELEASING.md','CONTRIBUTING.md','SECURITY.md','.gitignore','.gitattributes']]
     for folder in ['scripts','tests','.github','docs']:
         files.extend(p for p in (ROOT/folder).rglob('*') if p.is_file() and '__pycache__' not in p.parts and p.suffix!='.pyc')
     with zipfile.ZipFile(archive,'w',zipfile.ZIP_DEFLATED) as z:
