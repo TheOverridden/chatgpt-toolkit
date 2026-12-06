@@ -34,7 +34,7 @@ with sync_playwright() as p, tempfile.TemporaryDirectory() as tmp:
     page.locator('.map-marker[data-message-id="assistant:m9"]').click();page.wait_for_timeout(350);assert near_center(9)
     print('PASS prompt stepping and minimap jump/viewport',flush=True)
     # Open using the documented keyboard shortcut and run a filtered command.
-    page.keyboard.press('Alt+Shift+P');assert page.locator('#paletteDialog').is_visible()
+    page.keyboard.press('Control+Alt+P');assert page.locator('#paletteDialog').is_visible()
     page.locator('#commandQuery').fill('conversation minimap');assert page.locator('#commandResults button').count()==1
     page.keyboard.press('Enter');assert page.locator('#nav').is_visible() and page.locator('#navmap').get_attribute('aria-pressed')=='true'
     page.keyboard.press('Escape');assert not page.locator('#nav').is_visible()
