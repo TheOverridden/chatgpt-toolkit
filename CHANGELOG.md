@@ -1,3 +1,10 @@
+# 1.2.0 — Advanced navigation
+
+- Add indexed conversation minimap with viewport markers, bookmarks and note flags.
+- Add previous/next user-prompt navigation and a searchable keyboard command palette.
+- Add local private message annotations, note search and individual/all-note deletion; exclude notes from exports and backups.
+- Preserve existing script identity, storage keys, exporter and release URLs; add navigation regression tests.
+
 # 1.1.1 — Maintenance and update verification
 
 - Keep userscript identity, update endpoints, preferences and runtime behavior unchanged; advance version labels for an end-to-end update test.
