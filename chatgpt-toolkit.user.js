@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ChatGPT Toolkit
 // @namespace    local.override.chatgpt-toolkit
-// @version      1.1.1
+// @version      1.2.0
 // @description  Local navigation, bookmarks, token estimates and best-effort text/image exports.
 // @match        https://chatgpt.com/*
 // @match        https://chat.openai.com/*
@@ -38,6 +38,17 @@
   function readObject(k){try{const x=JSON.parse(localStorage.getItem(k)||'{}');return x && typeof x==='object'&&!Array.isArray(x)?x:{};}catch(_){return {};}}
   function store(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(_){return false;}}
   let names=readObject(namesKey),positions=readObject(positionsKey);
+  const notesKey='override-chat-toolkit:annotations:v1';
+  let annotations=readObject(notesKey),noteTarget=null,noteFromNav=false;
+  const noteFor=id=>typeof annotations[route]?.[id]==='string'?annotations[route][id]:'';
+  function closeAdvanced(){ $('paletteDialog').hidden=true;$('noteDialog').hidden=true;noteTarget=null; }
+  function saveNote(id,value){
+    if(!route.includes('/c/')||route!==location.pathname||! /^(user|assistant):/.test(id))return false;
+    const entries={...(annotations[route]||{})};
+    if(value.trim())entries[id]=value.trim().slice(0,2000);else delete entries[id];
+    const next={...annotations};if(Object.keys(entries).length)next[route]=entries;else delete next[route];
+    if(!store(notesKey,next))return false;annotations=next;return true;
+  }
   const geometryKey='override-chat-toolkit:geometry:v1', recoveryKey='override-chat-toolkit:recovery:v1';
   let geometry=readObject(geometryKey), backupTimer=0;
   function snapshot(){return {version:1,prefs,bookmarks,names,positions,geometry};}
@@ -218,13 +229,17 @@
     @media(max-width:480px){.navigator{padding:10px;inset:5vh auto auto 50%;max-height:90vh;max-height:90dvh}.tools-dialog .field{gap:8px}.settings-group{gap:8px}.tools-dialog .file-field{grid-template-columns:minmax(0,1fr)}.nav-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.nav-item{grid-template-columns:repeat(3,minmax(0,1fr))}.nav-item button:first-child{grid-column:1/-1}.nav-item button:not(:first-child){width:100%}}
     @media(max-width:330px){.tools-dialog .action-grid,#exportDialog .range-grid{grid-template-columns:minmax(0,1fr)}.tools-dialog .field:not(.check-field):not(.key-field){grid-template-columns:minmax(0,1fr)}}
   
+    #navExtra{grid-template-columns:repeat(2,minmax(0,1fr))}.nav-item{grid-template-columns:minmax(0,1fr) 34px 40px 55px 48px}.nav-item .note-excerpt{grid-column:1/-1;margin:0;padding:0 4px;color:var(--muted);font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}.note-marked{background:var(--accent)!important}
+    .map-list{display:grid;gap:4px;padding:3px;min-width:0}.map-marker{display:flex;align-items:center;gap:7px;width:100%;min-width:0;text-align:left;padding:4px 7px;background:var(--editor);border-color:transparent;border-radius:4px}.map-marker[data-visible=true]{border-color:#6698d9;background:var(--control)}.map-number{flex:0 0 36px;font-size:10px;color:var(--muted)}.map-track{flex:1;min-width:0;display:flex;align-items:center;min-height:14px}.map-marker[data-role=user] .map-track{justify-content:flex-end}.map-bar{display:block;min-width:8px;background:#8090a5;border-radius:2px;opacity:.9}.map-marker[data-role=user] .map-bar{background:#6698d9}.map-flags{flex:0 0 36px;text-align:right;font-size:11px;color:var(--muted)}.map-bookmark{color:#d3a64c}.map-legend{font-size:11px;color:var(--muted);line-height:1.4}.map-legend:empty{display:none}.palette-results{overflow:auto;min-height:0;display:grid;gap:5px}.palette-results button{text-align:left;min-width:0;overflow-wrap:anywhere}.palette-results button[aria-selected=true]{background:var(--accent);outline:1px solid var(--border)}#noteDialog textarea{min-height:120px;max-height:45vh}#noteDialog .formbody{display:grid;gap:8px;align-content:start}.advanced-note-control{white-space:nowrap}
+    @media(max-width:480px){.nav-item{grid-template-columns:repeat(4,minmax(0,1fr))}.map-number{flex-basis:28px}.map-flags{flex-basis:28px}}
     .dialog-grip{position:absolute;bottom:2px;right:3px;width:19px;height:19px;padding:0;border:0;background:transparent;cursor:nwse-resize;touch-action:none;color:var(--muted);font-size:15px}.navigator .head{cursor:move;touch-action:none}.navigator .head button{cursor:pointer}.navigator{min-height:0}.navigator[data-custom] .nav-results{max-height:none}.navigator[data-custom] .formbody{min-height:0}.navigator .dialog-grip:focus-visible{outline:2px solid var(--border)}.panel [hidden]{display:none!important}.help-text{font-size:12px;line-height:1.55;color:var(--muted)}.help-text p{margin:4px 0 8px}.settings-group .field input[type=checkbox]{cursor:pointer}
-</style><div class="panel"><div class="head"><span class="name">ChatGPT Toolkit 1.1.1</span><button id="min" title="Toggle toolkit">−</button></div><div class="body">
+</style><div class="panel"><div class="head"><span class="name">ChatGPT Toolkit 1.2.0</span><button id="min" title="Toggle toolkit">−</button></div><div class="body">
   <div id="totals" class="status">Waiting for messages…</div><div id="draft" class="status">Draft: ~0 tokens</div><div id="breakdown" class="ov-breakdown"></div>
   <div class="row" id="navigationRow"><button id="top" title="Go to oldest loaded message">↑ Top</button><button id="bottom">↓ Bottom</button><button id="collapse">Collapse</button></div>
+  <div class="row" id="advancedRow"><button id="previousPrompt" title="Previous user prompt">↑ Prompt</button><button id="nextPrompt" title="Next user prompt">↓ Prompt</button><button id="palette" title="Command palette (Alt+Shift+P unless assigned)">Commands</button></div>
   <label id="autoLabel" title="Automatically collapse long replies"><input id="auto" type="checkbox"><span>Auto-collapse long replies</span></label><label id="wheelLabel" title="Ease mouse-wheel scrolling"><input id="wheel" type="checkbox"><span>Smooth scrolling</span></label>
   <div class="row"><button id="navigator">Navigator</button><button id="settings">Settings</button></div><div class="row"><select id="format" aria-label="Export format"><option value="md">Markdown</option><option value="json">JSON</option><option value="txt">Text</option><option value="zip">Markdown + images ZIP</option><option value="code">Code ZIP</option></select><button id="export" class="primary">Export chat</button><button id="preview">Preview / select</button></div>
-  <div class="status" id="status" aria-live="polite">Local only · active chat branch</div></div></div><section id="nav" class="navigator" role="dialog" aria-label="Conversation navigator" hidden><div class="head"><span>Conversation Navigator</span><button id="navclose">Close</button></div><div class="nav-tabs"><button id="navoutline" aria-pressed="true">Outline</button><button id="navsearch" aria-pressed="false">Search</button><button id="navmarks" aria-pressed="false">Bookmarks</button><button id="navscan">Scan entire chat</button></div><input id="query" type="search" placeholder="Search message text…" aria-label="Search message text"><div id="navnote" class="nav-note" aria-live="polite"></div><div id="navresults" class="nav-results"></div></section><section id="settingsDialog" class="navigator tools-dialog" role="dialog" aria-label="Toolkit settings" hidden><div class="head"><span>Toolkit settings</span><button id="settingsClose">Close</button></div><div class="formbody">
+  <div class="status" id="status" aria-live="polite">Local only · active chat branch</div></div></div><section id="nav" class="navigator" role="dialog" aria-label="Conversation navigator" hidden><div class="head"><span>Conversation Navigator</span><button id="navclose">Close</button></div><div class="nav-tabs"><button id="navoutline" aria-pressed="true">Outline</button><button id="navsearch" aria-pressed="false">Search</button><button id="navmarks" aria-pressed="false">Bookmarks</button><button id="navscan">Scan entire chat</button></div><div id="navExtra" class="nav-tabs"><button id="navmap" aria-pressed="false">Minimap</button><button id="navnotes" aria-pressed="false">Notes</button></div><div id="mapLegend" class="map-legend"></div><input id="query" type="search" placeholder="Search message text…" aria-label="Search message text"><div id="navnote" class="nav-note" aria-live="polite"></div><div id="navresults" class="nav-results"></div></section><section id="settingsDialog" class="navigator tools-dialog" role="dialog" aria-label="Toolkit settings" hidden><div class="head"><span>Toolkit settings</span><button id="settingsClose">Close</button></div><div class="formbody">
   <section class="settings-group" aria-label="General"><h3>General</h3>
     <label class="field check-field"><span>Remember scroll position</span><input id="remember" type="checkbox"></label>
     <label class="field check-field"><span>Preview before export</span><input id="alwaysPreview" type="checkbox"></label>
@@ -247,18 +262,20 @@
     <button id="forgetVocab">Remove saved vocabulary</button>
   </section><section class="settings-group" aria-label="Backup and maintenance"><h3>Backup and maintenance</h3>
     <div class="action-grid"><button id="backup">Back up settings</button><button id="restore">Import backup</button><button id="clearPositions">Clear scroll history</button><button id="diagnose">Compatibility diagnostics</button><input id="backupFile" type="file" accept=".json" hidden></div>
-    <label class="field check-field"><span>Automatic local recovery snapshots</span><input id="autoBackup" type="checkbox"></label><div class="action-grid"><button id="latestBackup">Download latest recovery backup</button><button id="clearRecovery">Clear recovery backups</button></div><div id="diagnostic" class="nav-note"></div>
+    <label class="field check-field"><span>Automatic local recovery snapshots</span><input id="autoBackup" type="checkbox"></label><div class="action-grid"><button id="latestBackup">Download latest recovery backup</button><button id="clearRecovery">Clear recovery backups</button></div><button id="clearAnnotations">Clear all local message notes</button><div class="nav-note">Message notes are stored separately on this browser origin. They are not included in exports, settings backups or recovery snapshots.</div><div id="diagnostic" class="nav-note"></div>
   </section><section class="settings-group" aria-label="Help"><h3>Help</h3><div id="helpText" class="help-text"></div>
   </section></div></section>
-  <section id="exportDialog" class="navigator tools-dialog" role="dialog" aria-label="Export preview" hidden><div class="head"><span>Export preview / selection</span><button id="previewClose">Close</button></div><div class="formbody"><div id="verification" class="nav-note"></div><label class="field"><span>Selection</span><select id="scope"><option value="all">All messages</option><option value="range">Message range</option><option value="marks">Bookmarks</option></select></label><div class="range-grid"><label class="field"><span>From</span><input id="rangeFrom" type="number" min="1" value="1"></label><label class="field"><span>To</span><input id="rangeTo" type="number" min="1" value="1"></label></div><label class="field"><span>Format</span><select id="previewFormat"><option value="md">Markdown</option><option value="json">JSON</option><option value="txt">Text</option><option value="zip">Markdown + images ZIP</option><option value="code">Code ZIP</option></select></label><div id="selectionCount" class="nav-note"></div><textarea id="previewText" readonly aria-label="Export preview"></textarea><div class="action-grid"><button id="previewSave" class="primary">Download selection</button><button id="previewCopy">Copy Markdown</button></div></div></section>`;
+  <section id="exportDialog" class="navigator tools-dialog" role="dialog" aria-label="Export preview" hidden><div class="head"><span>Export preview / selection</span><button id="previewClose">Close</button></div><div class="formbody"><div id="verification" class="nav-note"></div><label class="field"><span>Selection</span><select id="scope"><option value="all">All messages</option><option value="range">Message range</option><option value="marks">Bookmarks</option></select></label><div class="range-grid"><label class="field"><span>From</span><input id="rangeFrom" type="number" min="1" value="1"></label><label class="field"><span>To</span><input id="rangeTo" type="number" min="1" value="1"></label></div><label class="field"><span>Format</span><select id="previewFormat"><option value="md">Markdown</option><option value="json">JSON</option><option value="txt">Text</option><option value="zip">Markdown + images ZIP</option><option value="code">Code ZIP</option></select></label><div id="selectionCount" class="nav-note"></div><textarea id="previewText" readonly aria-label="Export preview"></textarea><div class="action-grid"><button id="previewSave" class="primary">Download selection</button><button id="previewCopy">Copy Markdown</button></div></div></section>
+  <section id="paletteDialog" class="navigator" role="dialog" aria-label="Command palette" hidden><div class="head"><span>Command palette</span><button id="paletteClose">Close</button></div><input id="commandQuery" type="search" placeholder="Search toolkit commands…" aria-label="Search commands"><div class="nav-note">Arrow keys to select · Enter to run · Esc to close</div><div id="commandResults" class="palette-results" role="listbox" aria-label="Commands"></div></section>
+  <section id="noteDialog" class="navigator tools-dialog" role="dialog" aria-label="Private message note" hidden><div class="head"><span>Private message note</span><button id="noteClose">Close</button></div><div class="formbody"><div id="noteContext" class="nav-note"></div><textarea id="noteText" maxlength="2000" aria-label="Message note" placeholder="Your private note…"></textarea><div class="nav-note">Local to this browser · 2,000 characters maximum · not included in exports or backups.</div><div id="noteStatus" class="nav-note" aria-live="polite"></div><div class="action-grid"><button id="noteSave" class="primary">Save note</button><button id="noteDelete">Delete note</button></div></div></section>`;
   document.body.append(host);
   const $ = id => shadow.getElementById(id);
-  const featureLabels={navigationRow:'Top / bottom / collapse buttons',autoLabel:'Auto-collapse switch',wheelLabel:'Smooth scrolling switch',navigator:'Navigator button',preview:'Preview / select button',draft:'Draft token count',breakdown:'User / assistant breakdown'};
+  const featureLabels={navigationRow:'Top / bottom / collapse buttons',autoLabel:'Auto-collapse switch',wheelLabel:'Smooth scrolling switch',navigator:'Navigator button',preview:'Preview / select button',draft:'Draft token count',breakdown:'User / assistant breakdown',advancedRow:'Prompt navigation and command palette'};
   for(const [id,label] of Object.entries(featureLabels)){const row=document.createElement('label');row.className='field check-field';const span=document.createElement('span');span.textContent=label;const input=document.createElement('input');input.type='checkbox';input.id='show-'+id;input.onchange=()=>{const hidden=new Set(Array.isArray(prefs.hiddenFeatures)?prefs.hiddenFeatures:[]);if(input.checked)hidden.delete(id);else hidden.add(id);prefs.hiddenFeatures=[...hidden];savePrefs();applyAppearance();};row.append(span,input);$('visibilityFields').append(row);}
   const systemTheme=matchMedia('(prefers-color-scheme: dark)');
   function applyAppearance(){host.dataset.theme=prefs.theme==='system'?(systemTheme.matches?'dark':'light'):prefs.theme==='light'?'light':'dark';for(const id of Object.keys(featureLabels)){const show=!(Array.isArray(prefs.hiddenFeatures)&&prefs.hiddenFeatures.includes(id));$(id).hidden=!show;$('show-'+id).checked=show;}}
   systemTheme.addEventListener('change',applyAppearance);applyAppearance();
-  const dialogs=['nav','settingsDialog','exportDialog'];
+  const dialogs=['nav','settingsDialog','exportDialog','paletteDialog','noteDialog'];
   function clampGeometry(g){const w=document.documentElement.clientWidth,h=document.documentElement.clientHeight;const width=Math.min(Math.max(Math.min(280,w-16),g.w),w-16),height=Math.min(Math.max(Math.min(200,h-16),g.h),h-16);return {x:Math.max(8,Math.min(w-width-8,g.x)),y:Math.max(8,Math.min(h-height-8,g.y)),w:width,h:height};}
   function applyGeometry(d,g){if(!g||!prefs.dialogMemory){delete d.dataset.custom;for(const k of ['inset','left','top','width','height','maxHeight','transform'])d.style[k]='';return;}g=clampGeometry(g);d.dataset.custom='';d.style.inset='auto';d.style.left=g.x+'px';d.style.top=g.y+'px';d.style.width=g.w+'px';d.style.height=g.h+'px';d.style.maxHeight='none';d.style.transform='none';}
   function rectGeometry(d){const r=d.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height};}
@@ -301,7 +318,7 @@
       visibleChatRoute = null;
       host.style.display = 'none';
       host.style.visibility = 'hidden';
-      $('nav').hidden = true; $('settingsDialog').hidden=true; $('exportDialog').hidden=true;
+      $('nav').hidden = true; $('settingsDialog').hidden=true; $('exportDialog').hidden=true;closeAdvanced();
       overlay = false;
       return;
     }
@@ -351,8 +368,8 @@
       else { manuallyClosed = !manuallyClosed; overlay = false; }
       dock();
     }
-    if(e.altKey&&e.shiftKey&&prefs.shortcuts&&!e.repeat&&host.style.display!=='none'&&!exporting&&!e.target?.closest?.('input:not([type=checkbox]):not([type=radio]),textarea,select,[contenteditable=true]')&&!shadow.activeElement?.matches('input:not([type=checkbox]):not([type=radio]),textarea,select')){const action={[prefs.navKey]:'navigator',[prefs.exportKey]:'export',[prefs.collapseKey]:'collapse'}[e.code.replace('Key','')];if(action){e.preventDefault();$(action).click();}}
-    if(e.key==='Escape'){$('settingsDialog').hidden=true;$('exportDialog').hidden=true;previewData=null;}
+    if(e.altKey&&e.shiftKey&&prefs.shortcuts&&!e.repeat&&host.style.display!=='none'&&!exporting&&!e.target?.closest?.('input:not([type=checkbox]):not([type=radio]),textarea,select,[contenteditable=true]')&&!shadow.activeElement?.matches('input:not([type=checkbox]):not([type=radio]),textarea,select')){const k=e.code.replace('Key',''),action={[prefs.navKey]:'navigator',[prefs.exportKey]:'export',[prefs.collapseKey]:'collapse'}[k]||(k==='P'&&prefs.toggleKey!=='P'?'palette':null);if(action){e.preventDefault();$(action).click();}}
+    if(e.key==='Escape'){$('settingsDialog').hidden=true;$('exportDialog').hidden=true;previewData=null;closeAdvanced();}
     if (e.key === 'Escape' && !$('nav').hidden) { $('nav').hidden=true; }
     if (e.key === 'Escape' && overlay) { overlay = false; dock(); }
   });
@@ -401,7 +418,7 @@
   const countCache=new WeakMap();
   function update() {
     pending = false;
-    if (route !== location.pathname) { route = location.pathname; previewData=null; $('settingsDialog').hidden=true;$('exportDialog').hidden=true;requestRestore(route); observed.clear(); roles.clear(); indexed=[]; indexComplete=false; indexWarning=""; $('nav').hidden=true; collapsed.clear(); expanded.clear(); allCollapsed = false; $('collapse').textContent = 'Collapse'; if (exporting) cancelled = true; }
+    if (route !== location.pathname) { route = location.pathname; closeAdvanced();previewData=null; $('settingsDialog').hidden=true;$('exportDialog').hidden=true;requestRestore(route); observed.clear(); roles.clear(); indexed=[]; indexComplete=false; indexWarning=""; $('nav').hidden=true; collapsed.clear(); expanded.clear(); allCollapsed = false; $('collapse').textContent = 'Collapse'; if (exporting) cancelled = true; }
     if (!exporting) {
       for (const n of messages()) {
         const id = key(n), raw=n.textContent, old=countCache.get(n); const t=old?.raw===raw&&old.rev===tokenRevision?old.text:clean(n).textContent.trim();const count=old?.raw===raw&&old.rev===tokenRevision?old.count:estimate(t);countCache.set(n,{raw,text:t,count,rev:tokenRevision});
@@ -424,7 +441,8 @@
         const marked=marks().includes(id);const starText=marked?'★':'☆';if(star.textContent!==starText)star.textContent=starText;
         star.title=marked?'Remove bookmark':'Bookmark message';star.setAttribute('aria-pressed',String(marked));star.onclick=()=>toggleMark(id);
         let copy=control.querySelector('[data-ov-copy]');if(!copy){copy=document.createElement('button');copy.type='button';copy.setAttribute('data-ov-copy','');copy.textContent='Copy MD';control.append(copy);}copy.onclick=()=>copyText(record(n).markdown);
-        const b = role(n)==='assistant' ? control.querySelector('button:not([data-ov-bookmark]):not([data-ov-copy])') : null;
+        let note=control.querySelector('[data-ov-note]');if(!note){note=document.createElement('button');note.type='button';note.setAttribute('data-ov-note','');control.append(note);}const hasNote=!!noteFor(id);const noteLabel=hasNote?'Edit note':'Note';if(note.textContent!==noteLabel)note.textContent=noteLabel;note.title=hasNote?'Edit private message note':'Add private message note';note.disabled=!route.includes('/c/');note.onclick=()=>openNote(id,false);
+        const b = role(n)==='assistant' ? control.querySelector('button:not([data-ov-bookmark]):not([data-ov-copy]):not([data-ov-note])') : null;
         if (b) { const txt = folded ? 'Expand reply' : 'Collapse reply'; if (b.textContent !== txt) b.textContent = txt; b.setAttribute('aria-expanded', String(!folded)); b.onclick = () => { if (collapsed.has(id)) { collapsed.delete(id); expanded.add(id); } else { expanded.delete(id); collapsed.add(id); } schedule(); }; }
       }
       for (const c of main().querySelectorAll('[data-ov-control]')) if (!c.nextElementSibling?.matches(ROLE)) c.remove();
@@ -436,6 +454,7 @@
     $('breakdown').textContent=`You: ${users} · ~${user.toLocaleString()} tokens | AI: ${assistants} · ~${assistant.toLocaleString()} tokens`;
     updateDraft();
     if(!wheelFrame)dock();
+    if(!$('nav').hidden&&tab==='map'&&!exporting)refreshMapIfNeeded();
   }
   function schedule() { if (!pending) { pending = true; const start=performance.now();const run=()=>{if(wheelFrame&&!exporting&&route===location.pathname&&performance.now()-start<900){setTimeout(run,150);return;}update();};setTimeout(run,250); } }
   new MutationObserver(records => { if (records.some(r => {const target=r.target.nodeType===1?r.target:r.target.parentElement;return !target?.closest('[data-ov-control],#ov-chat-toolkit') && !(r.type==='childList'&&[...r.addedNodes,...r.removedNodes].length&&[...r.addedNodes,...r.removedNodes].every(n=>n.nodeType===1&&n.hasAttribute('data-ov-control')));})) schedule(); }).observe(document.body, { childList:true, subtree:true, characterData:true });
@@ -502,12 +521,12 @@
   function renderNavigator(){
     if($('nav').hidden)return;
     const q=$('query').value.trim().toLowerCase();
-    for(const t of ['outline','search','marks'])$('nav'+t).setAttribute('aria-pressed',String(tab===t));
+    for(const t of ['outline','search','marks','map','notes'])$('nav'+t).setAttribute('aria-pressed',String(tab===t));
     $('query').hidden=tab!=='search';
-    const result=$('navresults');result.replaceChildren();
+    const result=$('navresults');result.replaceChildren();$('mapLegend').textContent='';if(tab==='map'){renderMinimap(result);return;}
     let list=indexed.map((r,i)=>({r,i}));
-    if(tab==='search')list=list.filter(({r})=>!q||r.text.toLowerCase().includes(q)||r.markdown.toLowerCase().includes(q)||markName(r.id).toLowerCase().includes(q));
-    if(tab==='marks')list=list.filter(({r})=>marks().includes(r.id));
+    if(tab==='search')list=list.filter(({r})=>!q||r.text.toLowerCase().includes(q)||r.markdown.toLowerCase().includes(q)||markName(r.id).toLowerCase().includes(q)||noteFor(r.id).toLowerCase().includes(q));
+    if(tab==='marks')list=list.filter(({r})=>marks().includes(r.id));if(tab==='notes')list=list.filter(({r})=>!!noteFor(r.id));
     $('navnote').textContent=`${list.length} results · ${indexed.length} indexed · ${indexComplete?'scan reached both ends':'partial index; scan for full chat'}${indexWarning?' · '+indexWarning:''}${tab==='marks'&&marks().some(id=>!indexed.some(r=>r.id===id))?' · scan to recover unloaded bookmarks':''}`;
     for(const {r,i} of list){
       const row=document.createElement('div');row.className='nav-item';const jump=document.createElement('button');
@@ -516,13 +535,13 @@
       if(tab==='search'&&q){const at=excerpt.toLowerCase().indexOf(q);if(at>60)excerpt='…'+excerpt.slice(at-60);}
       jump.textContent=`${i+1}. ${r.role==='user'?'You':'AI'} — ${markName(r.id)?markName(r.id)+' — ':''}${excerpt.slice(0,180)||'[image]'}`;
       const sub=document.createElement('small');sub.textContent=`~${r.estimatedTokens.toLocaleString()} tokens`;jump.append(sub);jump.onclick=()=>jumpTo(r.id);
-      const star=document.createElement('button');star.textContent=marks().includes(r.id)?'★':'☆';star.title='Toggle bookmark';star.onclick=()=>toggleMark(r.id);const copy=document.createElement('button');copy.dataset.copy='';copy.textContent='MD';copy.title='Copy Markdown';copy.onclick=()=>copyText(r.markdown);const rename=document.createElement('button');rename.dataset.rename='';rename.textContent='Name';rename.title='Name bookmark';rename.onclick=()=>renameMark(r.id);row.append(jump,star,copy,rename);result.append(row);
+      const star=document.createElement('button');star.textContent=marks().includes(r.id)?'★':'☆';star.title='Toggle bookmark';star.onclick=()=>toggleMark(r.id);const copy=document.createElement('button');copy.dataset.copy='';copy.textContent='MD';copy.title='Copy Markdown';copy.onclick=()=>copyText(r.markdown);const rename=document.createElement('button');rename.dataset.rename='';rename.textContent='Name';rename.title='Name bookmark';rename.onclick=()=>renameMark(r.id);const note=document.createElement('button');note.textContent='Note';note.title=noteFor(r.id)?'Edit private note':'Add private note';note.disabled=!route.includes('/c/');note.classList.toggle('note-marked',!!noteFor(r.id));note.onclick=()=>openNote(r.id,true);row.append(jump,star,copy,rename,note);if(noteFor(r.id)){const excerpt=document.createElement('p');excerpt.className='note-excerpt';excerpt.textContent='Note: '+noteFor(r.id);row.append(excerpt);}result.append(row);
     }
     if(!list.length){const empty=document.createElement('div');empty.textContent='No matching indexed messages.';result.append(empty);}
   }
-  $('navigator').onclick=()=>{$('settingsDialog').hidden=true;$('exportDialog').hidden=true;previewData=null;refreshVisibleIndex();$('nav').hidden=false;renderNavigator();};
+  $('navigator').onclick=()=>{closeAdvanced();$('settingsDialog').hidden=true;$('exportDialog').hidden=true;previewData=null;refreshVisibleIndex();$('nav').hidden=false;renderNavigator();};
   $('navclose').onclick=()=>{$('nav').hidden=true;};
-  for(const t of ['outline','search','marks'])$('nav'+t).onclick=()=>{tab=t;renderNavigator();if(t==='search')$('query').focus();};
+  for(const t of ['outline','search','marks','map','notes'])$('nav'+t).onclick=()=>{tab=t;renderNavigator();if(t==='search')$('query').focus();};
   $('query').oninput=renderNavigator;
   $('navscan').onclick=()=>{if(exporting){cancelled=true;return;}scanMode='index';$('nav').hidden=true;$('export').click();};
   async function jumpTo(id){
@@ -587,12 +606,12 @@
   function selection(){if(!previewData)return [];const rs=previewData.records;const scope=$('scope').value;if(scope==='marks')return rs.filter(r=>marks().includes(r.id));if(scope==='range'){const a=Number($('rangeFrom').value),b=Number($('rangeTo').value);return Number.isInteger(a)&&Number.isInteger(b)&&a>=1&&b>=a&&b<=rs.length?rs.slice(a-1,b):[];}return rs;}
   function selectionWarning(){return [previewData?.warning,$('scope').value!=='all'?'Intentional selection from scanned conversation (renumbered in export).':''].filter(Boolean).join(' ');}
   function renderPreview(){if(!previewData)return;const rs=selection(),d=previewData;const text=serialize(plainRecords(rs),d.title,selectionWarning(),'md',d.source);$('selectionCount').textContent=`Selected ${rs.length} of ${d.records.length} messages · ~${rs.reduce((a,r)=>a+r.estimatedTokens,0).toLocaleString()} tokens${text.length>250000?' · preview truncated at 250,000 characters (download is complete)':''}`;$('previewText').value=text.slice(0,250000);$('previewSave').disabled=previewSaving||!rs.length;$('previewCopy').disabled=!rs.length;}
-  function openPreview(d,format){$('nav').hidden=true;$('settingsDialog').hidden=true;previewData=d;$('scope').value='all';$('rangeFrom').value=1;$('rangeTo').value=d.records.length;$('rangeFrom').max=$('rangeTo').max=d.records.length;$('previewFormat').value=format;const v=d.verification;$('verification').textContent=`Verification (best effort): beginning ${v.reachedTop?'reached':'not confirmed'} · end ${v.reachedBottom?'reached':'not confirmed'} · ${v.unique} unique records · ${v.knownTurns} visible numbered turn shells.\n${d.warning||'No scan warnings. This does not prove the server transcript is complete.'}`;$('exportDialog').hidden=false;renderPreview();}
+  function openPreview(d,format){closeAdvanced();$('nav').hidden=true;$('settingsDialog').hidden=true;previewData=d;$('scope').value='all';$('rangeFrom').value=1;$('rangeTo').value=d.records.length;$('rangeFrom').max=$('rangeTo').max=d.records.length;$('previewFormat').value=format;const v=d.verification;$('verification').textContent=`Verification (best effort): beginning ${v.reachedTop?'reached':'not confirmed'} · end ${v.reachedBottom?'reached':'not confirmed'} · ${v.unique} unique records · ${v.knownTurns} visible numbered turn shells.\n${d.warning||'No scan warnings. This does not prove the server transcript is complete.'}`;$('exportDialog').hidden=false;renderPreview();}
   $('preview').onclick=()=>{if(exporting)return;scanMode='preview';$('export').click();};$('previewClose').onclick=()=>{$('exportDialog').hidden=true;previewData=null;};for(const id of ['scope','rangeFrom','rangeTo','previewFormat'])$(id).oninput=renderPreview;
   $('previewCopy').onclick=()=>{if(previewData)copyText(serialize(plainRecords(selection()),previewData.title,selectionWarning(),'md',previewData.source));};
   $('previewSave').onclick=async()=>{const d=previewData;if(!d||d.route!==location.pathname||exporting||previewSaving)return;const rs=selection().map(r=>({...r,images:r.images?.map(x=>({...x}))}));if(!rs.length)return;const warning=selectionWarning();if(d.warning&&!confirm('Scan warnings exist. Save the selected best-effort export?'))return;const f=$('previewFormat').value,base=d.title.replace(/[<>:"/\\|?*\x00-\x1f]/g,'_').slice(0,100)||'chatgpt-chat',filename=`${base}-${$('scope').value}-${new Date().toISOString().slice(0,10)}.${['zip','code'].includes(f)?'zip':f}`;previewSaving=true;$('previewSave').disabled=true;try{if(f==='zip'){const a=await imageArchive(rs,d.title,warning,d.source,()=>d.route===location.pathname&&previewData===d);if(d.route!==location.pathname||previewData!==d)return;download(filename,a.blob,'application/zip');say(`Exported ${rs.length} messages · ${a.saved} images · ${a.missing} unavailable.`);}else if(f==='code'){const a=codeArchive(rs,d.title,warning,d.source);download(filename,a.blob,'application/zip');say(`Exported ${a.count} code blocks.`);}else{download(filename,serialize(plainRecords(rs),d.title,warning,f,d.source),f==='json'?'application/json':'text/plain;charset=utf-8');say(`Exported ${rs.length} selected messages.`);}}catch(e){say('Export failed: '+e.message);}finally{previewSaving=false;if(previewData)renderPreview();}};
-  function syncSettings(){for(const [id,key] of [['remember','scrollMemory'],['alwaysPreview','preview'],['shortcuts','shortcuts']])$(id).checked=!!prefs[key];for(const k of ['toggleKey','navKey','exportKey','collapseKey'])$(k).value=prefs[k];$('tokenizer').value=prefs.tokenizer;updateTokenNote();$('theme').value=prefs.theme;$('autoBackup').checked=!!prefs.autoBackup;$('dialogMemory').checked=!!prefs.dialogMemory;applyAppearance();$('helpText').textContent=`Alt+Shift+${prefs.toggleKey}: toggle panel · Alt+Shift+${prefs.navKey}: Navigator · Alt+Shift+${prefs.exportKey}: export · Alt+Shift+${prefs.collapseKey}: collapse/expand · Esc: close dialogs. Drag a dialog header to move it or its bottom-right handle to resize. Scan before searching unloaded messages. Export warnings mean completeness is not verified. If message detection fails, refresh an existing chat or run Compatibility diagnostics.`;$('auto').checked=!!prefs.autoCollapse;$('wheel').checked=!!prefs.wheel;$('format').value=prefs.format;}
-  $('settings').onclick=()=>{$('nav').hidden=true;$('exportDialog').hidden=true;previewData=null;syncSettings();$('settingsDialog').hidden=false;};$('settingsClose').onclick=()=>{$('settingsDialog').hidden=true;};
+  function syncSettings(){for(const [id,key] of [['remember','scrollMemory'],['alwaysPreview','preview'],['shortcuts','shortcuts']])$(id).checked=!!prefs[key];for(const k of ['toggleKey','navKey','exportKey','collapseKey'])$(k).value=prefs[k];$('tokenizer').value=prefs.tokenizer;updateTokenNote();$('theme').value=prefs.theme;$('autoBackup').checked=!!prefs.autoBackup;$('dialogMemory').checked=!!prefs.dialogMemory;applyAppearance();$('helpText').textContent=`Alt+Shift+${prefs.toggleKey}: toggle panel · Alt+Shift+${prefs.navKey}: Navigator · Alt+Shift+${prefs.exportKey}: export · Alt+Shift+${prefs.collapseKey}: collapse/expand · Esc: close dialogs. Drag a dialog header to move it or its bottom-right handle to resize. Scan before searching unloaded messages. Use ↑/↓ Prompt to move between user prompts; Navigator → Minimap shows indexed messages. Commands: Alt+Shift+P when P is not assigned to another shortcut. Notes are private local text and excluded from exports and backups. Export warnings mean completeness is not verified. If message detection fails, refresh an existing chat or run Compatibility diagnostics.`;$('auto').checked=!!prefs.autoCollapse;$('wheel').checked=!!prefs.wheel;$('format').value=prefs.format;}
+  $('settings').onclick=()=>{closeAdvanced();$('nav').hidden=true;$('exportDialog').hidden=true;previewData=null;syncSettings();$('settingsDialog').hidden=false;};$('settingsClose').onclick=()=>{$('settingsDialog').hidden=true;};
   for(const [id,k] of [['remember','scrollMemory'],['alwaysPreview','preview'],['shortcuts','shortcuts']])$(id).onchange=()=>{prefs[k]=$(id).checked;savePrefs();};
   $('saveKeys').onclick=()=>{const ks=['toggleKey','navKey','exportKey','collapseKey'],values=ks.map(k=>$(k).value.toUpperCase());if(values.some(x=>!(/^[A-Z]$/).test(x))||new Set(values).size!==4){$('diagnostic').textContent='Choose four distinct A–Z letters.';return;}ks.forEach((k,i)=>prefs[k]=values[i]);savePrefs();$('diagnostic').textContent='Shortcuts saved.';};
   $('tokenizer').onchange=()=>{prefs.tokenizer=$('tokenizer').value;savePrefs();resetTokenCounts();updateTokenNote();};
@@ -607,11 +626,106 @@
   $('backup').onclick=()=>download('chatgpt-toolkit-settings.json',JSON.stringify(snapshot(),null,2),'application/json');$('restore').onclick=()=>$('backupFile').click();
   $('backupFile').onchange=async()=>{try{const f=$('backupFile').files[0];if(!f)return;if(f.size>2*1024*1024)throw Error('Backup too large');const d=JSON.parse(await f.text());if(d.version!==1||!d.prefs||!d.bookmarks||typeof d.bookmarks!=='object')throw Error('Invalid backup');if(!confirm('Replace toolkit preferences, bookmarks and scroll history with this backup?'))return;recoverySnapshot(true);const next={...prefs};for(const k of ['autoCollapse','wheel','scrollMemory','preview','shortcuts','autoBackup','dialogMemory'])if(typeof d.prefs[k]==='boolean')next[k]=d.prefs[k];if(['md','txt','json','zip','code'].includes(d.prefs.format))next.format=d.prefs.format;if(['estimate','bpe'].includes(d.prefs.tokenizer))next.tokenizer=d.prefs.tokenizer;const keys=['toggleKey','navKey','exportKey','collapseKey'],values=keys.map(k=>d.prefs[k]);if(values.every(x=>typeof x==='string'&&/^[A-Z]$/.test(x))&&new Set(values).size===4)keys.forEach((k,i)=>next[k]=values[i]);const validRoute=k=>k.startsWith('/')&&!['__proto__','constructor','prototype'].includes(k);const bm=Object.fromEntries(Object.entries(d.bookmarks).filter(([k,v])=>validRoute(k)&&Array.isArray(v)).map(([k,v])=>[k,v.filter(x=>typeof x==='string').slice(0,10000)]));const nm=Object.fromEntries(Object.entries(d.names||{}).filter(([k,v])=>validRoute(k)&&v&&typeof v==='object').map(([k,v])=>[k,Object.fromEntries(Object.entries(v).filter(([id,t])=>bm[k]?.includes(id)&&typeof t==='string').map(([id,t])=>[id,t.slice(0,120)]))]));const ps=Object.fromEntries(Object.entries(d.positions||{}).filter(([k,v])=>validRoute(k)&&v&&Number.isFinite(v.top)&&Number.isFinite(v.offset)&&Number.isFinite(v.at)&&(v.anchor===null||typeof v.anchor==='string')).slice(0,200));if(['dark','light','system'].includes(d.prefs.theme))next.theme=d.prefs.theme;if(Array.isArray(d.prefs.hiddenFeatures))next.hiddenFeatures=d.prefs.hiddenFeatures.filter(k=>Object.hasOwn(featureLabels,k));geometry=Object.fromEntries(Object.entries(d.geometry||{}).filter(([k,g])=>dialogs.includes(k)&&g&&['x','y','w','h'].every(a=>Number.isFinite(g[a]))&&g.w>0&&g.h>0));store(geometryKey,geometry);prefs=next;bookmarks=bm;names=nm;positions=ps;savePrefs();store(bookmarkKey,bookmarks);store(namesKey,names);store(positionsKey,positions);syncSettings();for(const id of dialogs)applyGeometry($(id),geometry[id]);resetTokenCounts();$('diagnostic').textContent='Backup imported.';}catch(e){$('diagnostic').textContent='Import failed: '+e.message;}finally{$('backupFile').value='';}};
   $('clearPositions').onclick=()=>{positions={};store(positionsKey,positions);queueBackup();$('diagnostic').textContent='Scroll history cleared.';};
-  $('diagnose').onclick=()=>{const ns=messages(),sc=scroller();$('diagnostic').textContent=`Toolkit 1.1.1\nLayout: ${layout}\nDetected: ${ns.length}; unique IDs: ${new Set(ns.map(key)).size}; fallback IDs: ${ns.filter(n=>key(n).includes('fallback-')).length}\nScroller: ${sc.tagName} (${sc.clientHeight}/${sc.scrollHeight}px)\nRight gutter: ${available}px\nIndex: ${indexed.length}; ${indexComplete?'both ends reached':'partial/unverified'}\nToken method: ${tokenMethod()}\nVocabulary: ${vocabState}\nTheme: ${prefs.theme}\nRecovery snapshots: ${readObject(recoveryKey).entries?.length||0}\n${ns.length?'Supported message layout detected.':'No supported message layout found. Try refreshing an existing chat.'}`;};
+  $('diagnose').onclick=()=>{const ns=messages(),sc=scroller();$('diagnostic').textContent=`Toolkit 1.2.0\nLayout: ${layout}\nDetected: ${ns.length}; unique IDs: ${new Set(ns.map(key)).size}; fallback IDs: ${ns.filter(n=>key(n).includes('fallback-')).length}\nScroller: ${sc.tagName} (${sc.clientHeight}/${sc.scrollHeight}px)\nRight gutter: ${available}px\nIndex: ${indexed.length}; ${indexComplete?'both ends reached':'partial/unverified'}\nToken method: ${tokenMethod()}\nVocabulary: ${vocabState}\nTheme: ${prefs.theme}\nRecovery snapshots: ${readObject(recoveryKey).entries?.length||0}\n${ns.length?'Supported message layout detected.':'No supported message layout found. Try refreshing an existing chat.'}`;};
+
+  // Advanced navigation: uses the existing in-memory transcript index, never an API.
+  function viewportMessages(){
+    const sc=scroller(), bounds=sc.getBoundingClientRect();
+    const top=sc===document.scrollingElement?0:Math.max(0,bounds.top);
+    const bottom=sc===document.scrollingElement?innerHeight:Math.min(innerHeight,bounds.bottom);
+    return {top,bottom,nodes:messages().map(n=>({n,id:key(n),box:n.getBoundingClientRect()})).filter(x=>x.box.bottom>top&&x.box.top<bottom)};
+  }
+  function updateMapViewport(){
+    if($('nav').hidden||tab!=='map'||exporting)return;
+    const visible=new Set(viewportMessages().nodes.map(x=>x.id));let first=-1,last=-1;
+    for(const [i,marker] of [...$('navresults').querySelectorAll('.map-marker')].entries()){
+      const yes=visible.has(marker.dataset.messageId);marker.dataset.visible=String(yes);
+      if(yes){if(first<0)first=i;last=i;}
+    }
+    $('mapLegend').textContent='Blue: user · Gray: assistant · outlined: viewport · ★ bookmark · N note'+(first>=0?' · visible '+(first+1)+'–'+(last+1):' · viewport not indexed');
+  }
+  let mapFrame=0;
+  function renderMinimap(result){
+    const max=indexed.reduce((m,r)=>Math.max(m,r.estimatedTokens||0),1),list=document.createElement('div');list.className='map-list';
+    $('navnote').textContent=indexed.length+' indexed messages · '+(indexComplete?'scan reached both ends':'partial index; scan for full chat')+(indexWarning?' · '+indexWarning:'');
+    for(const [i,r] of indexed.entries()){
+      const marker=document.createElement('button');marker.className='map-marker';marker.type='button';marker.dataset.messageId=r.id;marker.dataset.role=r.role;
+      const name=(i+1)+'. '+(r.role==='user'?'You':'AI')+' — '+r.text.replace(/\s+/g,' ').slice(0,100);
+      marker.title=name;marker.setAttribute('aria-label',name);
+      const number=document.createElement('span');number.className='map-number';number.textContent=String(i+1);
+      const track=document.createElement('span');track.className='map-track';const bar=document.createElement('span');bar.className='map-bar';bar.style.width=Math.max(8,Math.round(100*Math.sqrt((r.estimatedTokens||0)/max)))+'%';bar.style.height=Math.min(30,4+Math.round(5*Math.log10(1+(r.estimatedTokens||0))))+'px';track.append(bar);
+      const flags=document.createElement('span');flags.className='map-flags';if(marks().includes(r.id)){const star=document.createElement('span');star.className='map-bookmark';star.textContent='★ ';flags.append(star);}if(noteFor(r.id))flags.append('N');
+      marker.append(number,track,flags);marker.onclick=()=>jumpTo(r.id);list.append(marker);
+    }
+    if(!indexed.length){const empty=document.createElement('p');empty.textContent='No indexed messages. Scan the conversation.';list.append(empty);}
+    result.append(list);updateMapViewport();
+  }
+  function refreshMapIfNeeded(){
+    if($('nav').hidden||tab!=='map'||exporting)return;
+    const ids=new Set(indexed.map(r=>r.id));if(messages().some(n=>!ids.has(key(n)))){refreshVisibleIndex();renderNavigator();}
+    else updateMapViewport();
+  }
+  document.addEventListener('scroll',()=>{if($('nav').hidden||tab!=='map'||exporting||mapFrame)return;mapFrame=requestAnimationFrame(()=>{mapFrame=0;updateMapViewport();});},true);
+  function stepPrompt(direction){
+    if(exporting||route!==location.pathname||!messages().length)return;
+    refreshVisibleIndex();const {top,bottom,nodes}=viewportMessages(),center=(top+bottom)/2;
+    const anchor=nodes.reduce((best,x)=>{const distance=Math.abs((x.box.top+x.box.bottom)/2-center);return !best||distance<best.distance?{id:x.id,distance}:best;},null);
+    const at=anchor?indexed.findIndex(r=>r.id===anchor.id):-1;
+    if(at<0)return say('Could not locate the current message. Open Navigator and scan.');
+    for(let i=at+direction;i>=0&&i<indexed.length;i+=direction)if(indexed[i].role==='user')return jumpTo(indexed[i].id);
+    say(indexComplete?'No '+(direction<0?'earlier':'later')+' prompt.':'No indexed prompt in that direction. Scan entire chat in Navigator.');
+  }
+  $('previousPrompt').onclick=()=>stepPrompt(-1);$('nextPrompt').onclick=()=>stepPrompt(1);
+  function openNote(id,fromNav){
+    if(exporting||route!==location.pathname||!route.includes('/c/'))return say('Notes require a saved conversation.');
+    closeAdvanced();noteTarget={path:route,id};noteFromNav=fromNav;$('nav').hidden=true;$('settingsDialog').hidden=true;$('exportDialog').hidden=true;previewData=null;
+    $('noteContext').textContent='Message: '+(indexed.find(r=>r.id===id)?.text||messages().find(n=>key(n)===id)?.textContent||id).replace(/\s+/g,' ').slice(0,180);
+    $('noteText').value=noteFor(id);$('noteStatus').textContent='';$('noteDelete').disabled=!noteFor(id);$('noteDialog').hidden=false;$('noteText').focus();
+  }
+  function finishNote(){
+    const back=noteFromNav;closeAdvanced();schedule();if(back){$('nav').hidden=false;renderNavigator();}
+  }
+  function commitNote(value){
+    if(!noteTarget||noteTarget.path!==route||route!==location.pathname||exporting)return;
+    if(!saveNote(noteTarget.id,value)){$('noteStatus').textContent='Could not save note. Check browser storage availability.';return;}
+    finishNote();say(value.trim()?'Private note saved.':'Private note deleted.');
+  }
+  $('noteClose').onclick=finishNote;$('noteSave').onclick=()=>commitNote($('noteText').value);$('noteDelete').onclick=()=>{if(confirm('Delete this private message note?'))commitNote('');};
+  $('clearAnnotations').onclick=()=>{if(!confirm('Delete all private message notes on this browser origin? This cannot be undone.'))return;if(store(notesKey,{})){annotations={};schedule();$('diagnostic').textContent='All local message notes cleared.';}else $('diagnostic').textContent='Could not clear message notes.';};
+  function openNavTab(name){$('navigator').click();tab=name;renderNavigator();if(name==='search')$('query').focus();}
+  const commandActions=[
+    ['Previous prompt','jump user message up',()=>stepPrompt(-1)],['Next prompt','jump user message down',()=>stepPrompt(1)],
+    ['Go to top','oldest beginning',()=>$('top').click()],['Go to bottom','latest end',()=>$('bottom').click()],
+    ['Collapse / expand replies','fold responses',()=>$('collapse').click()],['Conversation outline','navigator headings',()=>openNavTab('outline')],
+    ['Search conversation','find messages',()=>openNavTab('search')],['Conversation minimap','overview viewport',()=>openNavTab('map')],
+    ['Bookmarks','saved milestones',()=>openNavTab('marks')],['Private message notes','annotations',()=>openNavTab('notes')],
+    ['Scan entire chat','index full conversation',()=>{$('navigator').click();$('navscan').click();}],
+    ['Export chat','download transcript',()=>$('export').click()],['Preview / select export','range bookmarks',()=>$('preview').click()],
+    ['Toolkit settings','preferences customization',()=>$('settings').click()]
+  ];
+  let commandMatches=[],commandIndex=0;
+  function highlightCommand(scroll=false){
+    const buttons=[...$('commandResults').querySelectorAll('button')];buttons.forEach((b,i)=>b.setAttribute('aria-selected',String(i===commandIndex)));
+    if(scroll)buttons[commandIndex]?.scrollIntoView({block:'nearest'});
+  }
+  function runCommand(i){
+    const item=commandMatches[i];if(!item||exporting||route!==location.pathname||$('paletteDialog').hidden)return;closeAdvanced();item[2]();
+  }
+  function renderCommands(){
+    const words=$('commandQuery').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    commandMatches=commandActions.filter(c=>words.every(w=>(c[0]+' '+c[1]).toLowerCase().includes(w)));commandIndex=0;
+    const result=$('commandResults');result.replaceChildren();
+    for(const [i,c] of commandMatches.entries()){const b=document.createElement('button');b.type='button';b.textContent=c[0];b.setAttribute('role','option');b.onclick=()=>runCommand(i);result.append(b);}
+    if(!commandMatches.length){const e=document.createElement('div');e.textContent='No matching commands.';result.append(e);}highlightCommand();
+  }
+  $('palette').onclick=()=>{if(exporting||route!==location.pathname||!messages().length)return;closeAdvanced();$('nav').hidden=true;$('settingsDialog').hidden=true;$('exportDialog').hidden=true;previewData=null;$('commandQuery').value='';$('paletteDialog').hidden=false;renderCommands();$('commandQuery').focus();};
+  $('paletteClose').onclick=closeAdvanced;$('commandQuery').oninput=renderCommands;
+  $('commandQuery').onkeydown=e=>{if(!commandMatches.length)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();e.stopPropagation();commandIndex=(commandIndex+(e.key==='ArrowDown'?1:-1)+commandMatches.length)%commandMatches.length;highlightCommand(true);}else if(e.key==='Enter'){e.preventDefault();e.stopPropagation();runCommand(commandIndex);}};
+
   $('export').onclick = async () => {
     if (exporting) { cancelled = true; say('Stopping…'); return; }
     if (!messages().length) {scanMode='export';return say('No supported message layout detected. Send a screenshot of this panel.');}
-    exporting = true; cancelled = false; stopWheel(); stopNavigation();
+    closeAdvanced();exporting = true; cancelled = false; stopWheel(); stopNavigation();
     const initialRoute = location.pathname, initialUrl = location.href, title = document.title.replace(/\s*[-–|]\s*ChatGPT\s*$/i, '').trim() || 'ChatGPT conversation';
     const mode=scanMode;scanMode='export';const format = ['md','json','txt','zip','code'].includes(prefs.format) ? prefs.format : 'md';
     const s = scroller(), originalTop = s.scrollTop, originalBehavior = s.style.scrollBehavior;
@@ -627,7 +741,7 @@
       if (order.length && ids.length && !ids.some(id => order.includes(id))) warnings.add('Some scroll samples did not overlap; verify that no messages were skipped.');
       mergeOrder(order, ids); return ids;
     };
-    $('export').textContent = 'Cancel'; for (const id of ['top','bottom','collapse','auto','wheel','format','navigator','settings','preview']) $(id).disabled = true;
+    $('export').textContent = 'Cancel'; for (const id of ['top','bottom','collapse','auto','wheel','format','navigator','settings','preview','previousPrompt','nextPrompt','palette']) $(id).disabled = true;
     document.body.classList.add('ov-exporting'); s.style.scrollBehavior = 'auto';
     try {
       await sleep(300);
@@ -695,7 +809,7 @@
         if (anchor && Number.isFinite(anchorY)) s.scrollTop += anchor.getBoundingClientRect().top - anchorY;
       }
       s.style.scrollBehavior = originalBehavior; exporting = false; cancelled = false;
-      $('export').textContent = 'Export chat'; for (const id of ['top','bottom','collapse','auto','wheel','format','navigator','settings','preview']) $(id).disabled = false;
+      $('export').textContent = 'Export chat'; for (const id of ['top','bottom','collapse','auto','wheel','format','navigator','settings','preview','previousPrompt','nextPrompt','palette']) $(id).disabled = false;
       schedule();
     }
   };
