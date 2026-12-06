@@ -27,6 +27,10 @@ with sync_playwright() as p, tempfile.TemporaryDirectory() as tmp:
     load([])
     center(4);click('nextPrompt');page.wait_for_timeout(450);assert near_center(6),'next prompt did not land'
     click('previousPrompt');page.wait_for_timeout(450);assert near_center(4),'previous prompt did not land'
+    for action,target in [('previousPrompt',2),('previousPrompt',0),('nextPrompt',2),('nextPrompt',4),('previousPrompt',2)]:
+        click(action);page.wait_for_timeout(650)
+        if target==0:assert page.locator('#sc').evaluate('e=>e.scrollTop')<100
+        else:assert near_center(target),(action,target)
     click('navigator');click('navmap')
     assert page.locator('.map-marker').count()==12
     assert 'partial index' in page.locator('#navnote').inner_text()
@@ -39,7 +43,15 @@ with sync_playwright() as p, tempfile.TemporaryDirectory() as tmp:
     page.keyboard.press('Enter');assert page.locator('#nav').is_visible() and page.locator('#navmap').get_attribute('aria-pressed')=='true'
     page.keyboard.press('Escape');assert not page.locator('#nav').is_visible()
     click('palette');page.locator('#commandQuery').fill('zzzzzz');assert 'No matching' in page.locator('#commandResults').inner_text();page.keyboard.press('Escape');assert not page.locator('#paletteDialog').is_visible()
-    print('PASS command search, keyboard execution and dismissal',flush=True)
+    page.evaluate("document.addEventListener('keydown',e=>{if(e.key==='Enter')window.__hostEnter=(window.__hostEnter||0)+1},true)")
+    click('palette');page.locator('#commandQuery').fill('go to bottom');page.keyboard.press('Enter')
+    assert not page.locator('#paletteDialog').is_visible() and page.evaluate('window.__hostEnter||0')==0
+    page.wait_for_timeout(1400)
+    click('palette');page.locator('#commandQuery').fill('settings');click('commandRun')
+    assert page.locator('#settingsDialog').is_visible();click('settingsClose')
+    click('palette');page.locator('#commandQuery').fill('minimap');page.locator('#commandResults button').first.click()
+    assert page.locator('#nav').is_visible();click('navclose')
+    print('PASS command search, keyboard execution and dismissal, Run button and click',flush=True)
     # Store one note; it must not enter message text or exports/backups.
     click('navigator');click('navoutline')
     page.locator('#navresults .nav-item').nth(4).get_by_role('button',name='Note',exact=True).click()

@@ -1,3 +1,7 @@
+# 1.2.2 validation
+
+User-reported v1.2.1 acceptance: 21 passed, 4 failed, 1 untested (version label). Failures: previous prompt, repeated steps, no-scan navigation, palette search/execution. Changes are candidates pending CI and Firefox acceptance; exact live palette failure was not specified.
+
 # 1.2.1 validation
 
 User reported that v1.2.0 forward prompts, minimap jumps, Firefox shortcut and rich-content/composer dock sizing had issues; notes and exporter worked in live use. The fixes are candidates pending CI and manual Firefox testing.
