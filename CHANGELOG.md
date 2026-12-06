@@ -1,3 +1,10 @@
+# 1.2.2 — Prompt and command reliability
+
+- Track selected prompt identity across repeated steps; directional discovery considers new turns at the loaded frontier instead of reselecting visible prompts.
+- Keep the dock available during transient empty navigation windows; reset prompt anchor on route changes and manual interaction.
+- Improve command search ordering, keyboard event isolation, click execution and add Run selected command.
+- Extend repeat-navigation and palette regressions; retain previously working minimap, notes, exporter and dock measurement.
+
 # 1.2.1 — Navigation and dock reliability
 
 - Replace top-first message jumps with bounded directional search and direct scroller alignment; cancel pending scroll restoration when navigating.
