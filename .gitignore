@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.venv/
+*.tiktoken
+*.zip
+chatgpt-toolkit-settings.json
+
+dist/
+.env
+.env.*
+*.jsonl
+*-settings*.json
+*-backup*.json

@@ -1,0 +1,23 @@
+name: Bug report
+description: Report a reproducible toolkit issue
+title: '[Bug]: '
+body:
+  - type: markdown
+    attributes:
+      value: Use synthetic chats only; never attach private exports or credentials.
+  - type: input
+    id: version
+    attributes:
+      label: Toolkit, browser and Violentmonkey versions
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Reproduction steps and expected / actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Sanitized diagnostics or screenshot

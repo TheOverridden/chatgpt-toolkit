@@ -1,0 +1,29 @@
+name: Prepare tested release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  test:
+    uses: ./.github/workflows/test.yml
+  release:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build assets
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
+        run: python scripts/build_release.py --tag "$RELEASE_TAG" --repo "$REPO"
+      - name: Create draft for review
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: gh release create "$RELEASE_TAG" dist/chatgpt-toolkit.user.js dist/chatgpt-toolkit.meta.js dist/chatgpt-toolkit-"$RELEASE_TAG".zip dist/SHA256SUMS.txt --verify-tag --draft --title "ChatGPT Toolkit $RELEASE_TAG" --generate-notes

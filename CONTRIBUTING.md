@@ -1,0 +1,2 @@
+# Contributing
+Keep the toolkit local-first, narrowly scoped to ChatGPT, and dependency-free at runtime. Preserve namespace and storage keys, slim docking and empty-chat behavior. Avoid new permissions and private APIs. Use a feature branch, update the changelog, run tests and test Firefox. Use synthetic conversations in fixtures and screenshots. Never attach private exports, backups or credentials. Maintainers review draft releases before publishing.

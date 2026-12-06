@@ -1,0 +1,2 @@
+# Security and privacy
+Report vulnerabilities privately to the maintainer via GitHub private vulnerability reporting if enabled. Do not include real chats, credentials or exploit details in public issues. The toolkit has no remote runtime dependencies or telemetry; Violentmonkey checks the GitHub release feed after publication. Image requests occur only on explicit image exports. Export files and backup metadata may be sensitive. Install only reviewed releases from the trusted repository.
