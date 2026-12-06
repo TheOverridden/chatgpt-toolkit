@@ -1,10 +1,10 @@
-# ChatGPT Toolkit 1.1.0
+# ChatGPT Toolkit 1.1.1
 
 A self-contained Violentmonkey userscript for ChatGPT, with local conversation navigation, exports and productivity tools. No API keys, remote scripts, telemetry, or server-side transcript access.
 
 ## Install / upgrade
 
-After publication, install from the [latest stable release](https://github.com/TheOverridden/chatgpt-toolkit/releases/latest/download/chatgpt-toolkit.user.js). Until then use the local ZIP. Violentmonkey checks the metadata asset for updates. The repository must be public and a stable release must exist.
+Install from the [latest stable release](https://github.com/TheOverridden/chatgpt-toolkit/releases/latest/download/chatgpt-toolkit.user.js). Violentmonkey checks the metadata asset for updates. Enable automatic updates in Violentmonkey and use its update check to test the installation. A local ZIP remains available for manual recovery.
 
 1. Extract the release ZIP. Keep your previous working release as a backup.
 2. Open the existing ChatGPT Toolkit script in Violentmonkey.
@@ -57,7 +57,7 @@ Image ZIPs contain `conversation.md`, `images.json` and accessible raster images
 
 See [RELEASING.md](RELEASING.md) for setup and publication. No external JS dependencies. Node syntax check: `node --check chatgpt-toolkit.user.js`. Browser regression fixtures: `python -m pip install playwright`, `python -m playwright install chromium`, then `python tests/test_browser.py`, `python tests/test_virtualized.py`, and `python tests/test_interaction.py`. The test uses Chromium and simulated message markup, route changes and storage; it does not connect to ChatGPT. Set `CHROMIUM_PATH` to a local executable if needed. Also run `python tests/test_layout.py` and `python tests/test_persistence.py`. The latter simulates storage across new documents. See `CHANGELOG.md` and `TESTING.md` for verification scope and limitations.
 
-This is an unofficial project, not affiliated with OpenAI. ChatGPT interface changes may break detection; the script never attempts to bypass access controls. Proposed MIT license; review LICENSE before publishing.
+This is an unofficial project, not affiliated with OpenAI. ChatGPT interface changes may break detection; the script never attempts to bypass access controls. Distributed under the MIT license; see LICENSE.
 
 ## 1.0.2 customization and recovery
 
