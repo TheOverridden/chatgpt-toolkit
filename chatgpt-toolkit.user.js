@@ -644,9 +644,9 @@
     }
     $('mapLegend').textContent='Blue: user · Gray: assistant · outlined: viewport · ★ bookmark · N note'+(first>=0?' · visible '+(first+1)+'–'+(last+1):' · viewport not indexed');
   }
-  let mapSignature='',mapFrame=0;
+  let mapFrame=0;
   function renderMinimap(result){
-    const max=Math.max(1,...indexed.map(r=>r.estimatedTokens||0)),list=document.createElement('div');list.className='map-list';
+    const max=indexed.reduce((m,r)=>Math.max(m,r.estimatedTokens||0),1),list=document.createElement('div');list.className='map-list';
     $('navnote').textContent=indexed.length+' indexed messages · '+(indexComplete?'scan reached both ends':'partial index; scan for full chat')+(indexWarning?' · '+indexWarning:'');
     for(const [i,r] of indexed.entries()){
       const marker=document.createElement('button');marker.className='map-marker';marker.type='button';marker.dataset.messageId=r.id;marker.dataset.role=r.role;
@@ -658,7 +658,7 @@
       marker.append(number,track,flags);marker.onclick=()=>jumpTo(r.id);list.append(marker);
     }
     if(!indexed.length){const empty=document.createElement('p');empty.textContent='No indexed messages. Scan the conversation.';list.append(empty);}
-    result.append(list);mapSignature=indexed.map(r=>r.id).join('\n');updateMapViewport();
+    result.append(list);updateMapViewport();
   }
   function refreshMapIfNeeded(){
     if($('nav').hidden||tab!=='map'||exporting)return;
