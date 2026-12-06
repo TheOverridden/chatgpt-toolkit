@@ -1,3 +1,10 @@
+# 1.2.1 — Navigation and dock reliability
+
+- Replace top-first message jumps with bounded directional search and direct scroller alignment; cancel pending scroll restoration when navigating.
+- Step between user prompts in both directions, including nearby unloaded turns.
+- Add readable minimap excerpts, switch command palette shortcut to Ctrl+Alt+P, and constrain dock around rich diagrams and expanding composers.
+- Keep annotation and exporter behavior unchanged. Live Firefox retesting required.
+
 # 1.2.0 — Advanced navigation
 
 - Add indexed conversation minimap with viewport markers, bookmarks and note flags.

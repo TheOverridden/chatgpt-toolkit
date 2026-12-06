@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ChatGPT Toolkit
 // @namespace    local.override.chatgpt-toolkit
-// @version      1.2.0
+// @version      1.2.1
 // @description  Local navigation, bookmarks, token estimates and best-effort text/image exports.
 // @match        https://chatgpt.com/*
 // @match        https://chat.openai.com/*
@@ -204,7 +204,7 @@
   const shadow = host.attachShadow({ mode: 'open' });
   shadow.innerHTML = `<style>
     :host{font:13px system-ui;color-scheme:dark;--surface:#171b24;--fg:#e7edf7;--border:#46536b;--rule:#46536b66;--heading:#c9dfff;--control:#252e3d;--hover:#33435a;--accent:#28518c;--muted:#b3c1d8;--editor:#10151f} :host([data-theme=light]){color-scheme:light;--surface:#fff;--fg:#1b2433;--border:#a5b3c6;--rule:#d7dee8;--heading:#24436e;--control:#eef2f8;--hover:#dbe6f5;--accent:#c8dcf9;--muted:#4d5e75;--editor:#f6f8fb} *{box-sizing:border-box}
-    .panel{width:var(--ov-width,255px);max-height:calc(100vh - 24px);overflow:auto;background:var(--surface);color:var(--fg);border:1px solid var(--border);border-radius:12px;padding:12px;box-shadow:0 8px 28px #0005;}
+    .panel{min-width:0;overflow-wrap:anywhere;width:var(--ov-width,255px);max-height:calc(100vh - 24px);overflow:auto;background:var(--surface);color:var(--fg);border:1px solid var(--border);border-radius:12px;padding:12px;box-shadow:0 8px 28px #0005;}
     .head,.row{display:flex;align-items:center;justify-content:space-between;gap:6px}.row{flex-wrap:wrap}.row button{flex:1 0 auto}.row select{min-width:0;max-width:100%;flex:1 1 85px}.name{min-width:0;overflow-wrap:anywhere}.head{margin-bottom:8px;font-weight:650;color:var(--heading)}
     button,select{font:inherit;border:1px solid var(--border);background:var(--control);color:var(--fg);border-radius:7px;padding:6px 8px;cursor:pointer;}
     button:hover{background:var(--hover)} button:disabled{opacity:.5;cursor:default}.primary{background:var(--accent);flex:1}.row{margin:7px 0}.status{font-size:11px;color:var(--muted);overflow-wrap:anywhere;line-height:1.4;min-height:17px}
@@ -230,13 +230,13 @@
     @media(max-width:330px){.tools-dialog .action-grid,#exportDialog .range-grid{grid-template-columns:minmax(0,1fr)}.tools-dialog .field:not(.check-field):not(.key-field){grid-template-columns:minmax(0,1fr)}}
   
     #navExtra{grid-template-columns:repeat(2,minmax(0,1fr))}.nav-item{grid-template-columns:minmax(0,1fr) 34px 40px 55px 48px}.nav-item .note-excerpt{grid-column:1/-1;margin:0;padding:0 4px;color:var(--muted);font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}.note-marked{background:var(--accent)!important}
-    .map-list{display:grid;gap:4px;padding:3px;min-width:0}.map-marker{display:flex;align-items:center;gap:7px;width:100%;min-width:0;text-align:left;padding:4px 7px;background:var(--editor);border-color:transparent;border-radius:4px}.map-marker[data-visible=true]{border-color:#6698d9;background:var(--control)}.map-number{flex:0 0 36px;font-size:10px;color:var(--muted)}.map-track{flex:1;min-width:0;display:flex;align-items:center;min-height:14px}.map-marker[data-role=user] .map-track{justify-content:flex-end}.map-bar{display:block;min-width:8px;background:#8090a5;border-radius:2px;opacity:.9}.map-marker[data-role=user] .map-bar{background:#6698d9}.map-flags{flex:0 0 36px;text-align:right;font-size:11px;color:var(--muted)}.map-bookmark{color:#d3a64c}.map-legend{font-size:11px;color:var(--muted);line-height:1.4}.map-legend:empty{display:none}.palette-results{overflow:auto;min-height:0;display:grid;gap:5px}.palette-results button{text-align:left;min-width:0;overflow-wrap:anywhere}.palette-results button[aria-selected=true]{background:var(--accent);outline:1px solid var(--border)}#noteDialog textarea{min-height:120px;max-height:45vh}#noteDialog .formbody{display:grid;gap:8px;align-content:start}.advanced-note-control{white-space:nowrap}
+    .map-list{display:grid;gap:2px;padding:3px;min-width:0}.map-marker{display:flex;align-items:center;gap:7px;width:100%;min-width:0;text-align:left;padding:4px 7px;background:var(--editor);border-color:transparent;border-radius:4px}.map-marker[data-visible=true]{border-color:#6698d9;background:var(--control)}.map-number{flex:0 0 36px;font-size:10px;color:var(--muted)}.map-track{flex:1;min-width:0;display:flex;align-items:center;gap:6px;min-height:14px}.map-marker[data-role=user] .map-track{justify-content:flex-start}.map-label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}.map-marker[data-role=user] .map-label{font-weight:650;color:var(--heading)}.map-bar{display:block;flex:none;min-width:4px;background:#8090a5;border-radius:2px;opacity:.9}.map-marker[data-role=user] .map-bar{background:#6698d9}.map-flags{flex:0 0 36px;text-align:right;font-size:11px;color:var(--muted)}.map-bookmark{color:#d3a64c}.map-legend{font-size:11px;color:var(--muted);line-height:1.4}.map-legend:empty{display:none}.palette-results{overflow:auto;min-height:0;display:grid;gap:5px}.palette-results button{text-align:left;min-width:0;overflow-wrap:anywhere}.palette-results button[aria-selected=true]{background:var(--accent);outline:1px solid var(--border)}#noteDialog textarea{min-height:120px;max-height:45vh}#noteDialog .formbody{display:grid;gap:8px;align-content:start}.advanced-note-control{white-space:nowrap}
     @media(max-width:480px){.nav-item{grid-template-columns:repeat(4,minmax(0,1fr))}.map-number{flex-basis:28px}.map-flags{flex-basis:28px}}
     .dialog-grip{position:absolute;bottom:2px;right:3px;width:19px;height:19px;padding:0;border:0;background:transparent;cursor:nwse-resize;touch-action:none;color:var(--muted);font-size:15px}.navigator .head{cursor:move;touch-action:none}.navigator .head button{cursor:pointer}.navigator{min-height:0}.navigator[data-custom] .nav-results{max-height:none}.navigator[data-custom] .formbody{min-height:0}.navigator .dialog-grip:focus-visible{outline:2px solid var(--border)}.panel [hidden]{display:none!important}.help-text{font-size:12px;line-height:1.55;color:var(--muted)}.help-text p{margin:4px 0 8px}.settings-group .field input[type=checkbox]{cursor:pointer}
-</style><div class="panel"><div class="head"><span class="name">ChatGPT Toolkit 1.2.0</span><button id="min" title="Toggle toolkit">−</button></div><div class="body">
+</style><div class="panel"><div class="head"><span class="name">ChatGPT Toolkit 1.2.1</span><button id="min" title="Toggle toolkit">−</button></div><div class="body">
   <div id="totals" class="status">Waiting for messages…</div><div id="draft" class="status">Draft: ~0 tokens</div><div id="breakdown" class="ov-breakdown"></div>
   <div class="row" id="navigationRow"><button id="top" title="Go to oldest loaded message">↑ Top</button><button id="bottom">↓ Bottom</button><button id="collapse">Collapse</button></div>
-  <div class="row" id="advancedRow"><button id="previousPrompt" title="Previous user prompt">↑ Prompt</button><button id="nextPrompt" title="Next user prompt">↓ Prompt</button><button id="palette" title="Command palette (Alt+Shift+P unless assigned)">Commands</button></div>
+  <div class="row" id="advancedRow"><button id="previousPrompt" title="Previous user prompt">↑ Prompt</button><button id="nextPrompt" title="Next user prompt">↓ Prompt</button><button id="palette" title="Command palette (Ctrl+Alt+P)">Commands</button></div>
   <label id="autoLabel" title="Automatically collapse long replies"><input id="auto" type="checkbox"><span>Auto-collapse long replies</span></label><label id="wheelLabel" title="Ease mouse-wheel scrolling"><input id="wheel" type="checkbox"><span>Smooth scrolling</span></label>
   <div class="row"><button id="navigator">Navigator</button><button id="settings">Settings</button></div><div class="row"><select id="format" aria-label="Export format"><option value="md">Markdown</option><option value="json">JSON</option><option value="txt">Text</option><option value="zip">Markdown + images ZIP</option><option value="code">Code ZIP</option></select><button id="export" class="primary">Export chat</button><button id="preview">Preview / select</button></div>
   <div class="status" id="status" aria-live="polite">Local only · active chat branch</div></div></div><section id="nav" class="navigator" role="dialog" aria-label="Conversation navigator" hidden><div class="head"><span>Conversation Navigator</span><button id="navclose">Close</button></div><div class="nav-tabs"><button id="navoutline" aria-pressed="true">Outline</button><button id="navsearch" aria-pressed="false">Search</button><button id="navmarks" aria-pressed="false">Bookmarks</button><button id="navscan">Scan entire chat</button></div><div id="navExtra" class="nav-tabs"><button id="navmap" aria-pressed="false">Minimap</button><button id="navnotes" aria-pressed="false">Notes</button></div><div id="mapLegend" class="map-legend"></div><input id="query" type="search" placeholder="Search message text…" aria-label="Search message text"><div id="navnote" class="nav-note" aria-live="polite"></div><div id="navresults" class="nav-results"></div></section><section id="settingsDialog" class="navigator tools-dialog" role="dialog" aria-label="Toolkit settings" hidden><div class="head"><span>Toolkit settings</span><button id="settingsClose">Close</button></div><div class="formbody">
@@ -300,7 +300,7 @@
     // enclosing boxes without mistaking a full-width footer for the card.
     for (let p = editor.parentElement, i = 0; p && i < 9 && p !== document.body; p = p.parentElement, i++) {
       const b = p.getBoundingClientRect();
-      if (b.width > r.width + 180 || b.height > Math.max(420, r.height + 240)) break;
+      if (b.width > r.width + 220 || p.matches('main,[data-conversation-transcript],[data-app-action-timeline-scroll]') || p.querySelector(ROLE)) break;
       if (b.width >= r.width && b.left <= r.left + 1 && b.right >= r.right - 1) {
         right = Math.max(right, b.right); bottom = Math.max(bottom, b.bottom);
       }
@@ -331,13 +331,13 @@
     // Respect actual message content, including wider rendered artifacts.
     // Do not use full-width conversation wrapper elements as content bounds.
     for (const n of nodes) {
-      const parts = n.querySelectorAll('[data-response-body], [data-user-message-bubble], .markdown, pre, table');
+      const parts = n.querySelectorAll('[data-response-body], [data-user-message-bubble], .markdown, pre, table, canvas, svg, iframe, img, video, [data-testid*="artifact"], [data-testid*="canvas"], [data-testid*="diagram"], [data-testid*="widget"], [role="figure"], figure');
       for (const part of parts) {
         const r = part.getBoundingClientRect();
-        if (r.width > 0 && r.bottom > 0 && r.top < h) rightEdge = Math.max(rightEdge, r.right);
+        if (r.width > 0 && r.height>0 && r.bottom > 0 && r.top < h) rightEdge = Math.max(rightEdge, r.right);
       }
     }
-    available = Math.floor(w - rightEdge - 24);
+    available = Math.max(0,Math.floor(w - rightEdge - 24));
     if (available >= MIN_DOCK) overlay = false;
     const compact = !overlay && available < MIN_DOCK;
     const hidden = !overlay && available < 46;
@@ -346,6 +346,7 @@
     host.style.right = '12px';
     host.style.bottom = `${Math.max(12, Math.min(90, h - (bounds?.bottom ?? h)))}px`;
     host.style.visibility = hidden ? 'hidden' : 'visible';
+    panel.style.maxWidth=overlay?'':Math.max(0,available)+'px';
     panel.classList.toggle('compact', compact);
     panel.classList.toggle('slim', !compact && width < 210);
     panel.classList.toggle('ultraslim', !compact && width < 125);
@@ -368,7 +369,8 @@
       else { manuallyClosed = !manuallyClosed; overlay = false; }
       dock();
     }
-    if(e.altKey&&e.shiftKey&&prefs.shortcuts&&!e.repeat&&host.style.display!=='none'&&!exporting&&!e.target?.closest?.('input:not([type=checkbox]):not([type=radio]),textarea,select,[contenteditable=true]')&&!shadow.activeElement?.matches('input:not([type=checkbox]):not([type=radio]),textarea,select')){const k=e.code.replace('Key',''),action={[prefs.navKey]:'navigator',[prefs.exportKey]:'export',[prefs.collapseKey]:'collapse'}[k]||(k==='P'&&prefs.toggleKey!=='P'?'palette':null);if(action){e.preventDefault();$(action).click();}}
+    if(e.altKey&&e.shiftKey&&prefs.shortcuts&&!e.repeat&&host.style.display!=='none'&&!exporting&&!e.target?.closest?.('input:not([type=checkbox]):not([type=radio]),textarea,select,[contenteditable=true]')&&!shadow.activeElement?.matches('input:not([type=checkbox]):not([type=radio]),textarea,select')){const k=e.code.replace('Key',''),action={[prefs.navKey]:'navigator',[prefs.exportKey]:'export',[prefs.collapseKey]:'collapse'}[k];if(action){e.preventDefault();$(action).click();}}
+    if(prefs.shortcuts&&e.ctrlKey&&e.altKey&&!e.shiftKey&&!e.metaKey&&e.code==='KeyP'&&!e.repeat&&!e.defaultPrevented&&host.style.display!=='none'&&!exporting&&!e.target?.closest?.('input,textarea,select,[contenteditable=true]')&&!shadow.activeElement?.matches('input,textarea,select')){e.preventDefault();$('palette').click();}
     if(e.key==='Escape'){$('settingsDialog').hidden=true;$('exportDialog').hidden=true;previewData=null;closeAdvanced();}
     if (e.key === 'Escape' && !$('nav').hidden) { $('nav').hidden=true; }
     if (e.key === 'Escape' && overlay) { overlay = false; dock(); }
@@ -384,10 +386,11 @@
   $('format').onchange = () => { prefs.format = $('format').value; savePrefs(); };
   let navGeneration = 0, navigating = false;
   function stopNavigation() { navGeneration++; navigating = false; }
+  function cancelRestore(){clearTimeout(restoreTimer);clearTimeout(positionTimer);restoring=false;}
   function scrollInstant(s, top) { s.scrollTo({top, behavior:'instant'}); }
   async function navigateEdge(bottom) {
     if (!messages().length) return say('No messages detected.');
-    stopWheel(); const generation = ++navGeneration, path = location.pathname;
+    stopWheel();cancelRestore(); const generation = ++navGeneration, path = location.pathname;
     navigating = true; let stable = 0, previous = '';
     say(bottom ? 'Finding end…' : 'Finding beginning…');
     try {
@@ -418,7 +421,7 @@
   const countCache=new WeakMap();
   function update() {
     pending = false;
-    if (route !== location.pathname) { route = location.pathname; closeAdvanced();previewData=null; $('settingsDialog').hidden=true;$('exportDialog').hidden=true;requestRestore(route); observed.clear(); roles.clear(); indexed=[]; indexComplete=false; indexWarning=""; $('nav').hidden=true; collapsed.clear(); expanded.clear(); allCollapsed = false; $('collapse').textContent = 'Collapse'; if (exporting) cancelled = true; }
+    if (route !== location.pathname) { stopNavigation();route = location.pathname; closeAdvanced();previewData=null; $('settingsDialog').hidden=true;$('exportDialog').hidden=true;requestRestore(route); observed.clear(); roles.clear(); indexed=[]; indexComplete=false; indexWarning=""; $('nav').hidden=true; collapsed.clear(); expanded.clear(); allCollapsed = false; $('collapse').textContent = 'Collapse'; if (exporting) cancelled = true; }
     if (!exporting) {
       for (const n of messages()) {
         const id = key(n), raw=n.textContent, old=countCache.get(n); const t=old?.raw===raw&&old.rev===tokenRevision?old.text:clean(n).textContent.trim();const count=old?.raw===raw&&old.rev===tokenRevision?old.count:estimate(t);countCache.set(n,{raw,text:t,count,rev:tokenRevision});
@@ -459,6 +462,7 @@
   function schedule() { if (!pending) { pending = true; const start=performance.now();const run=()=>{if(wheelFrame&&!exporting&&route===location.pathname&&performance.now()-start<900){setTimeout(run,150);return;}update();};setTimeout(run,250); } }
   new MutationObserver(records => { if (records.some(r => {const target=r.target.nodeType===1?r.target:r.target.parentElement;return !target?.closest('[data-ov-control],#ov-chat-toolkit') && !(r.type==='childList'&&[...r.addedNodes,...r.removedNodes].length&&[...r.addedNodes,...r.removedNodes].every(n=>n.nodeType===1&&n.hasAttribute('data-ov-control')));})) schedule(); }).observe(document.body, { childList:true, subtree:true, characterData:true });
   document.addEventListener('input', updateDraft, true);
+  document.addEventListener('input',()=>{if(!wheelFrame)requestAnimationFrame(dock);},true);
   setInterval(() => { if (route !== location.pathname) schedule(); }, 750);
   schedule();
   // Frame-rate-independent wheel easing; fractional position prevents rounding stalls.
@@ -496,7 +500,7 @@
 
   let positionTimer=0, restoreTimer=0, restoring=false;
   function rememberPosition(){if(!prefs.scrollMemory||restoring||exporting||navigating||route!==location.pathname||!route.includes('/c/')||!messages().length)return;const s=scroller(),sr=s.getBoundingClientRect(),n=messages().find(x=>x.getBoundingClientRect().bottom>Math.max(0,sr.top));positions[route]={top:s.scrollTop,anchor:n?key(n):null,offset:n?n.getBoundingClientRect().top-sr.top:0,at:Date.now()};const keys=Object.keys(positions).sort((a,b)=>positions[b].at-positions[a].at);for(const k of keys.slice(200))delete positions[k];store(positionsKey,positions);}
-  function requestRestore(path){clearTimeout(restoreTimer);restoring=false;if(!prefs.scrollMemory||!positions[path]||!path.includes('/c/'))return;restoring=true;let attempts=0;const pos=positions[path];const tick=()=>{if(location.pathname!==path||exporting||!prefs.scrollMemory){restoring=false;return;}const n=messages().find(x=>key(x)===pos.anchor),s=scroller();if(n){scrollInstant(s,s.scrollTop+n.getBoundingClientRect().top-s.getBoundingClientRect().top-pos.offset);restoring=false;}else if(++attempts<12){if(messages().length)scrollInstant(s,Math.min(pos.top,Math.max(0,s.scrollHeight-s.clientHeight)));restoreTimer=setTimeout(tick,250);}else{restoring=false;}};restoreTimer=setTimeout(tick,350);}
+  function requestRestore(path){clearTimeout(restoreTimer);restoring=false;if(!prefs.scrollMemory||!positions[path]||!path.includes('/c/'))return;restoring=true;let attempts=0;const pos=positions[path];const tick=()=>{if(location.pathname!==path||exporting||navigating||!prefs.scrollMemory){restoring=false;return;}const n=messages().find(x=>key(x)===pos.anchor),s=scroller();if(n){scrollInstant(s,s.scrollTop+n.getBoundingClientRect().top-s.getBoundingClientRect().top-pos.offset);restoring=false;}else if(++attempts<12){if(messages().length)scrollInstant(s,Math.min(pos.top,Math.max(0,s.scrollHeight-s.clientHeight)));restoreTimer=setTimeout(tick,250);}else{restoring=false;}};restoreTimer=setTimeout(tick,350);}
   document.addEventListener('scroll',e=>{if(e.target===host||!prefs.scrollMemory||restoring||exporting||navigating||route!==location.pathname)return;clearTimeout(positionTimer);const path=route;positionTimer=setTimeout(()=>{if(path===route)rememberPosition();},350);},true);
   document.addEventListener('pointerdown',()=>{if(restoring){clearTimeout(restoreTimer);restoring=false;}},true);
   window.addEventListener('pagehide',rememberPosition);requestRestore(route);
@@ -544,15 +548,64 @@
   for(const t of ['outline','search','marks','map','notes'])$('nav'+t).onclick=()=>{tab=t;renderNavigator();if(t==='search')$('query').focus();};
   $('query').oninput=renderNavigator;
   $('navscan').onclick=()=>{if(exporting){cancelled=true;return;}scanMode='index';$('nav').hidden=true;$('export').click();};
+  // Directional navigation, bounded so an unknown/stale target cannot trigger a full-chat crawl.
+  function navContext(){
+    stopWheel();cancelRestore();stopNavigation();navigating=true;
+    const generation=++navGeneration,path=location.pathname;
+    return {generation,path,valid:()=>generation===navGeneration&&path===location.pathname&&!exporting};
+  }
+  function finishNavigation(ctx){if(ctx.generation===navGeneration){navigating=false;rememberPosition();}}
+  function scrollBounds(sc){
+    if(sc===document.scrollingElement||sc===document.documentElement||sc===document.body)return {top:0,bottom:innerHeight};
+    const rect=sc.getBoundingClientRect();return {top:Math.max(0,rect.top),bottom:Math.min(innerHeight,rect.bottom)};
+  }
+  async function settleMessage(id,ctx){
+    // Align the actual chat scroller, not every scrollable ancestor via scrollIntoView.
+    let stable=0;
+    for(let i=0;i<9&&ctx.valid();i++){
+      const n=messages().find(x=>key(x)===id);if(!n){await sleep(170);continue;}
+      collapsed.delete(id);expanded.add(id);n.classList.remove('ov-collapsed');
+      const sc=scroller(),v=scrollBounds(sc),b=n.getBoundingClientRect(),height=Math.max(1,v.bottom-v.top);
+      const target=b.height>height*.82?v.top+Math.min(80,height*.13):(v.top+v.bottom-b.height)/2;
+      const delta=b.top-target,max=Math.max(0,sc.scrollHeight-sc.clientHeight);
+      const next=Math.max(0,Math.min(max,sc.scrollTop+delta));
+      if(Math.abs(next-sc.scrollTop)>4){scrollInstant(sc,next);stable=0;}else if(++stable>=2){schedule();say('Jumped to message.');return true;}
+      await sleep(150);
+    }
+    if(ctx.valid()){const n=messages().find(x=>key(x)===id);if(n){const v=scrollBounds(scroller()),b=n.getBoundingClientRect();if(b.bottom>v.top&&b.top<v.bottom){schedule();say('Message visible; layout may still be settling.');return true;}}}
+    return false;
+  }
+  function targetDirection(id){
+    const target=indexed.findIndex(r=>r.id===id);if(target<0)return 0;
+    const lookup=new Map(indexed.map((r,i)=>[r.id,i]));
+    const loaded=messages().map(n=>lookup.get(key(n))).filter(i=>i!==undefined);
+    if(loaded.length){const lo=Math.min(...loaded),hi=Math.max(...loaded);if(target<lo)return -1;if(target>hi)return 1;}
+    const record=indexed[target],turns=messages().map(turnIndex).filter(x=>x!==null);
+    if(record.turn!==null&&turns.length){if(record.turn<Math.min(...turns))return -1;if(record.turn>Math.max(...turns))return 1;}
+    return 0;
+  }
   async function jumpTo(id){
-    if(exporting)return; $('nav').hidden=true;stopWheel();stopNavigation();const gen=++navGeneration,path=location.pathname;navigating=true;
-    const find=()=>messages().find(n=>key(n)===id);
-    const land=n=>{collapsed.delete(id);expanded.add(id);n.classList.remove('ov-collapsed');n.scrollIntoView({block:'center',behavior:'instant'});schedule();say('Jumped to message.');};
-    try{let n=find();if(n)return land(n);say('Finding indexed message…');let stable=0,last='';
-      for(let i=0;i<60&&gen===navGeneration&&path===location.pathname;i++){const s=scroller();scrollInstant(s,0);await sleep(500);if(gen!==navGeneration||path!==location.pathname)return;if(n=find())return land(n);const sig=`${s.scrollHeight}:${messages()[0]?key(messages()[0]):''}`;stable=sig===last&&s.scrollTop<4?stable+1:0;last=sig;if(stable>=3)break;}
-      let bottom=0,prev='';for(let i=0;i<3500&&gen===navGeneration&&path===location.pathname;i++){if(n=find())return land(n);const s=scroller(),max=Math.max(0,s.scrollHeight-s.clientHeight),sig=`${s.scrollTop}:${max}`;bottom=s.scrollTop>=max-4&&sig===prev?bottom+1:0;if(bottom>=4)break;prev=sig;scrollInstant(s,Math.min(max,s.scrollTop+Math.max(80,s.clientHeight*.65)));await sleep(250);}
-      if(gen===navGeneration&&path===location.pathname)say('Message not found; rescan the active branch.');
-    }finally{if(gen===navGeneration)navigating=false;}
+    if(exporting||route!==location.pathname)return;$('nav').hidden=true;
+    const ctx=navContext();const originalScroller=scroller(),originalTop=originalScroller.scrollTop;
+    try{
+      if(messages().some(n=>key(n)===id)&&await settleMessage(id,ctx))return;
+      if(!ctx.valid())return;
+      const direction=targetDirection(id);
+      if(!direction){say('Target is not loaded or its direction is unknown. Rescan the active branch.');return;}
+      say('Finding indexed message '+(direction>0?'below…':'above…'));
+      let stable=0,last='';
+      for(let i=0;i<160&&ctx.valid();i++){
+        if(messages().some(n=>key(n)===id)&&await settleMessage(id,ctx))return;
+        if(!ctx.valid())return;
+        const d=targetDirection(id);if(d&&d!==direction)break;
+        const sc=scroller(),max=Math.max(0,sc.scrollHeight-sc.clientHeight),top=sc.scrollTop;
+        const sig=top+':'+max+':'+messages().map(key).join('|');
+        stable=sig===last?stable+1:0;last=sig;if(stable>=5)break;
+        scrollInstant(sc,Math.max(0,Math.min(max,top+direction*Math.max(80,sc.clientHeight*.65))));
+        await sleep(220);
+      }
+      if(ctx.valid()){if(scroller()===originalScroller)scrollInstant(originalScroller,originalTop);say('Message not found nearby; rescan the active branch.');}
+    }finally{finishNavigation(ctx);}
   }
   function download(filename, data, type) {
     const url = URL.createObjectURL(new Blob([data], { type }));
@@ -610,7 +663,7 @@
   $('preview').onclick=()=>{if(exporting)return;scanMode='preview';$('export').click();};$('previewClose').onclick=()=>{$('exportDialog').hidden=true;previewData=null;};for(const id of ['scope','rangeFrom','rangeTo','previewFormat'])$(id).oninput=renderPreview;
   $('previewCopy').onclick=()=>{if(previewData)copyText(serialize(plainRecords(selection()),previewData.title,selectionWarning(),'md',previewData.source));};
   $('previewSave').onclick=async()=>{const d=previewData;if(!d||d.route!==location.pathname||exporting||previewSaving)return;const rs=selection().map(r=>({...r,images:r.images?.map(x=>({...x}))}));if(!rs.length)return;const warning=selectionWarning();if(d.warning&&!confirm('Scan warnings exist. Save the selected best-effort export?'))return;const f=$('previewFormat').value,base=d.title.replace(/[<>:"/\\|?*\x00-\x1f]/g,'_').slice(0,100)||'chatgpt-chat',filename=`${base}-${$('scope').value}-${new Date().toISOString().slice(0,10)}.${['zip','code'].includes(f)?'zip':f}`;previewSaving=true;$('previewSave').disabled=true;try{if(f==='zip'){const a=await imageArchive(rs,d.title,warning,d.source,()=>d.route===location.pathname&&previewData===d);if(d.route!==location.pathname||previewData!==d)return;download(filename,a.blob,'application/zip');say(`Exported ${rs.length} messages · ${a.saved} images · ${a.missing} unavailable.`);}else if(f==='code'){const a=codeArchive(rs,d.title,warning,d.source);download(filename,a.blob,'application/zip');say(`Exported ${a.count} code blocks.`);}else{download(filename,serialize(plainRecords(rs),d.title,warning,f,d.source),f==='json'?'application/json':'text/plain;charset=utf-8');say(`Exported ${rs.length} selected messages.`);}}catch(e){say('Export failed: '+e.message);}finally{previewSaving=false;if(previewData)renderPreview();}};
-  function syncSettings(){for(const [id,key] of [['remember','scrollMemory'],['alwaysPreview','preview'],['shortcuts','shortcuts']])$(id).checked=!!prefs[key];for(const k of ['toggleKey','navKey','exportKey','collapseKey'])$(k).value=prefs[k];$('tokenizer').value=prefs.tokenizer;updateTokenNote();$('theme').value=prefs.theme;$('autoBackup').checked=!!prefs.autoBackup;$('dialogMemory').checked=!!prefs.dialogMemory;applyAppearance();$('helpText').textContent=`Alt+Shift+${prefs.toggleKey}: toggle panel · Alt+Shift+${prefs.navKey}: Navigator · Alt+Shift+${prefs.exportKey}: export · Alt+Shift+${prefs.collapseKey}: collapse/expand · Esc: close dialogs. Drag a dialog header to move it or its bottom-right handle to resize. Scan before searching unloaded messages. Use ↑/↓ Prompt to move between user prompts; Navigator → Minimap shows indexed messages. Commands: Alt+Shift+P when P is not assigned to another shortcut. Notes are private local text and excluded from exports and backups. Export warnings mean completeness is not verified. If message detection fails, refresh an existing chat or run Compatibility diagnostics.`;$('auto').checked=!!prefs.autoCollapse;$('wheel').checked=!!prefs.wheel;$('format').value=prefs.format;}
+  function syncSettings(){for(const [id,key] of [['remember','scrollMemory'],['alwaysPreview','preview'],['shortcuts','shortcuts']])$(id).checked=!!prefs[key];for(const k of ['toggleKey','navKey','exportKey','collapseKey'])$(k).value=prefs[k];$('tokenizer').value=prefs.tokenizer;updateTokenNote();$('theme').value=prefs.theme;$('autoBackup').checked=!!prefs.autoBackup;$('dialogMemory').checked=!!prefs.dialogMemory;applyAppearance();$('helpText').textContent=`Alt+Shift+${prefs.toggleKey}: toggle panel · Alt+Shift+${prefs.navKey}: Navigator · Alt+Shift+${prefs.exportKey}: export · Alt+Shift+${prefs.collapseKey}: collapse/expand · Esc: close dialogs. Drag a dialog header to move it or its bottom-right handle to resize. Scan before searching unloaded messages. Use ↑/↓ Prompt to move between user prompts; Navigator → Minimap shows indexed messages. Commands: Ctrl+Alt+P (outside editable fields). Notes are private local text and excluded from exports and backups. Export warnings mean completeness is not verified. If message detection fails, refresh an existing chat or run Compatibility diagnostics.`;$('auto').checked=!!prefs.autoCollapse;$('wheel').checked=!!prefs.wheel;$('format').value=prefs.format;}
   $('settings').onclick=()=>{closeAdvanced();$('nav').hidden=true;$('exportDialog').hidden=true;previewData=null;syncSettings();$('settingsDialog').hidden=false;};$('settingsClose').onclick=()=>{$('settingsDialog').hidden=true;};
   for(const [id,k] of [['remember','scrollMemory'],['alwaysPreview','preview'],['shortcuts','shortcuts']])$(id).onchange=()=>{prefs[k]=$(id).checked;savePrefs();};
   $('saveKeys').onclick=()=>{const ks=['toggleKey','navKey','exportKey','collapseKey'],values=ks.map(k=>$(k).value.toUpperCase());if(values.some(x=>!(/^[A-Z]$/).test(x))||new Set(values).size!==4){$('diagnostic').textContent='Choose four distinct A–Z letters.';return;}ks.forEach((k,i)=>prefs[k]=values[i]);savePrefs();$('diagnostic').textContent='Shortcuts saved.';};
@@ -626,7 +679,7 @@
   $('backup').onclick=()=>download('chatgpt-toolkit-settings.json',JSON.stringify(snapshot(),null,2),'application/json');$('restore').onclick=()=>$('backupFile').click();
   $('backupFile').onchange=async()=>{try{const f=$('backupFile').files[0];if(!f)return;if(f.size>2*1024*1024)throw Error('Backup too large');const d=JSON.parse(await f.text());if(d.version!==1||!d.prefs||!d.bookmarks||typeof d.bookmarks!=='object')throw Error('Invalid backup');if(!confirm('Replace toolkit preferences, bookmarks and scroll history with this backup?'))return;recoverySnapshot(true);const next={...prefs};for(const k of ['autoCollapse','wheel','scrollMemory','preview','shortcuts','autoBackup','dialogMemory'])if(typeof d.prefs[k]==='boolean')next[k]=d.prefs[k];if(['md','txt','json','zip','code'].includes(d.prefs.format))next.format=d.prefs.format;if(['estimate','bpe'].includes(d.prefs.tokenizer))next.tokenizer=d.prefs.tokenizer;const keys=['toggleKey','navKey','exportKey','collapseKey'],values=keys.map(k=>d.prefs[k]);if(values.every(x=>typeof x==='string'&&/^[A-Z]$/.test(x))&&new Set(values).size===4)keys.forEach((k,i)=>next[k]=values[i]);const validRoute=k=>k.startsWith('/')&&!['__proto__','constructor','prototype'].includes(k);const bm=Object.fromEntries(Object.entries(d.bookmarks).filter(([k,v])=>validRoute(k)&&Array.isArray(v)).map(([k,v])=>[k,v.filter(x=>typeof x==='string').slice(0,10000)]));const nm=Object.fromEntries(Object.entries(d.names||{}).filter(([k,v])=>validRoute(k)&&v&&typeof v==='object').map(([k,v])=>[k,Object.fromEntries(Object.entries(v).filter(([id,t])=>bm[k]?.includes(id)&&typeof t==='string').map(([id,t])=>[id,t.slice(0,120)]))]));const ps=Object.fromEntries(Object.entries(d.positions||{}).filter(([k,v])=>validRoute(k)&&v&&Number.isFinite(v.top)&&Number.isFinite(v.offset)&&Number.isFinite(v.at)&&(v.anchor===null||typeof v.anchor==='string')).slice(0,200));if(['dark','light','system'].includes(d.prefs.theme))next.theme=d.prefs.theme;if(Array.isArray(d.prefs.hiddenFeatures))next.hiddenFeatures=d.prefs.hiddenFeatures.filter(k=>Object.hasOwn(featureLabels,k));geometry=Object.fromEntries(Object.entries(d.geometry||{}).filter(([k,g])=>dialogs.includes(k)&&g&&['x','y','w','h'].every(a=>Number.isFinite(g[a]))&&g.w>0&&g.h>0));store(geometryKey,geometry);prefs=next;bookmarks=bm;names=nm;positions=ps;savePrefs();store(bookmarkKey,bookmarks);store(namesKey,names);store(positionsKey,positions);syncSettings();for(const id of dialogs)applyGeometry($(id),geometry[id]);resetTokenCounts();$('diagnostic').textContent='Backup imported.';}catch(e){$('diagnostic').textContent='Import failed: '+e.message;}finally{$('backupFile').value='';}};
   $('clearPositions').onclick=()=>{positions={};store(positionsKey,positions);queueBackup();$('diagnostic').textContent='Scroll history cleared.';};
-  $('diagnose').onclick=()=>{const ns=messages(),sc=scroller();$('diagnostic').textContent=`Toolkit 1.2.0\nLayout: ${layout}\nDetected: ${ns.length}; unique IDs: ${new Set(ns.map(key)).size}; fallback IDs: ${ns.filter(n=>key(n).includes('fallback-')).length}\nScroller: ${sc.tagName} (${sc.clientHeight}/${sc.scrollHeight}px)\nRight gutter: ${available}px\nIndex: ${indexed.length}; ${indexComplete?'both ends reached':'partial/unverified'}\nToken method: ${tokenMethod()}\nVocabulary: ${vocabState}\nTheme: ${prefs.theme}\nRecovery snapshots: ${readObject(recoveryKey).entries?.length||0}\n${ns.length?'Supported message layout detected.':'No supported message layout found. Try refreshing an existing chat.'}`;};
+  $('diagnose').onclick=()=>{const ns=messages(),sc=scroller();$('diagnostic').textContent=`Toolkit 1.2.1\nLayout: ${layout}\nDetected: ${ns.length}; unique IDs: ${new Set(ns.map(key)).size}; fallback IDs: ${ns.filter(n=>key(n).includes('fallback-')).length}\nScroller: ${sc.tagName} (${sc.clientHeight}/${sc.scrollHeight}px)\nRight gutter: ${available}px\nIndex: ${indexed.length}; ${indexComplete?'both ends reached':'partial/unverified'}\nToken method: ${tokenMethod()}\nVocabulary: ${vocabState}\nTheme: ${prefs.theme}\nRecovery snapshots: ${readObject(recoveryKey).entries?.length||0}\n${ns.length?'Supported message layout detected.':'No supported message layout found. Try refreshing an existing chat.'}`;};
 
   // Advanced navigation: uses the existing in-memory transcript index, never an API.
   function viewportMessages(){
@@ -653,7 +706,7 @@
       const name=(i+1)+'. '+(r.role==='user'?'You':'AI')+' — '+r.text.replace(/\s+/g,' ').slice(0,100);
       marker.title=name;marker.setAttribute('aria-label',name);
       const number=document.createElement('span');number.className='map-number';number.textContent=String(i+1);
-      const track=document.createElement('span');track.className='map-track';const bar=document.createElement('span');bar.className='map-bar';bar.style.width=Math.max(8,Math.round(100*Math.sqrt((r.estimatedTokens||0)/max)))+'%';bar.style.height=Math.min(30,4+Math.round(5*Math.log10(1+(r.estimatedTokens||0))))+'px';track.append(bar);
+      const track=document.createElement('span');track.className='map-track';const bar=document.createElement('span');bar.className='map-bar';bar.style.width=Math.max(4,Math.round(20*Math.sqrt((r.estimatedTokens||0)/max)))+'%';bar.style.height='8px';const label=document.createElement('span');label.className='map-label';label.textContent=(r.role==='user'?'You: ':'AI: ')+(r.text.replace(/\s+/g,' ').trim().slice(0,100)||'[image]');track.append(bar,label);
       const flags=document.createElement('span');flags.className='map-flags';if(marks().includes(r.id)){const star=document.createElement('span');star.className='map-bookmark';star.textContent='★ ';flags.append(star);}if(noteFor(r.id))flags.append('N');
       marker.append(number,track,flags);marker.onclick=()=>jumpTo(r.id);list.append(marker);
     }
@@ -666,14 +719,34 @@
     else updateMapViewport();
   }
   document.addEventListener('scroll',()=>{if($('nav').hidden||tab!=='map'||exporting||mapFrame)return;mapFrame=requestAnimationFrame(()=>{mapFrame=0;updateMapViewport();});},true);
-  function stepPrompt(direction){
+  async function stepPrompt(direction){
     if(exporting||route!==location.pathname||!messages().length)return;
-    refreshVisibleIndex();const {top,bottom,nodes}=viewportMessages(),center=(top+bottom)/2;
-    const anchor=nodes.reduce((best,x)=>{const distance=Math.abs((x.box.top+x.box.bottom)/2-center);return !best||distance<best.distance?{id:x.id,distance}:best;},null);
-    const at=anchor?indexed.findIndex(r=>r.id===anchor.id):-1;
-    if(at<0)return say('Could not locate the current message. Open Navigator and scan.');
-    for(let i=at+direction;i>=0&&i<indexed.length;i+=direction)if(indexed[i].role==='user')return jumpTo(indexed[i].id);
-    say(indexComplete?'No '+(direction<0?'earlier':'later')+' prompt.':'No indexed prompt in that direction. Scan entire chat in Navigator.');
+    const ctx=navContext();const originalScroller=scroller(),originalTop=originalScroller.scrollTop;
+    try{
+      const v=scrollBounds(originalScroller),line=(v.top+v.bottom)/2;
+      const starting=messages().filter(n=>role(n)==='user').map(n=>({id:key(n),b:n.getBoundingClientRect()}));
+      // A centered/visible current prompt is not the next prompt, even if its text is tall.
+      const current=starting.filter(x=>x.b.top<=line&&x.b.bottom>=line).sort((a,b)=>b.b.top-a.b.top)[0];
+      const nearest=starting.filter(x=>x.id!==current?.id&&(direction>0?x.b.top>line+8:x.b.bottom<line-8)).sort((a,b)=>direction*(a.b.top-b.b.top))[0];
+      if(nearest&&await settleMessage(nearest.id,ctx))return;
+      let stable=0,last='';
+      say(direction>0?'Looking for the next prompt…':'Looking for the previous prompt…');
+      for(let i=0;i<160&&ctx.valid();i++){
+        const sc=scroller(),max=Math.max(0,sc.scrollHeight-sc.clientHeight),top=sc.scrollTop;
+        const sig=top+':'+max+':'+messages().map(key).join('|');
+        stable=sig===last?stable+1:0;last=sig;if(stable>=5)break;
+        const before=new Set(messages().filter(n=>role(n)==='user').map(key));
+        scrollInstant(sc,Math.max(0,Math.min(max,top+direction*Math.max(80,sc.clientHeight*.55))));
+        await sleep(220);if(!ctx.valid())return;
+        const view=scrollBounds(scroller()),middle=(view.top+view.bottom)/2;
+        const candidates=messages().filter(n=>role(n)==='user'&&key(n)!==current?.id).map(n=>({id:key(n),b:n.getBoundingClientRect()})).filter(x=>{
+          const visible=x.b.bottom>view.top&&x.b.top<view.bottom;
+          return visible&&(!before.has(x.id)||(direction>0?x.b.bottom>middle-8:x.b.top<middle+8));
+        }).sort((a,b)=>direction*(a.b.top-b.b.top));
+        if(candidates.length&&await settleMessage(candidates[0].id,ctx))return;
+      }
+      if(ctx.valid()){if(scroller()===originalScroller)scrollInstant(originalScroller,originalTop);say('No '+(direction>0?'later':'earlier')+' prompt found within navigation limit.');}
+    }finally{finishNavigation(ctx);}
   }
   $('previousPrompt').onclick=()=>stepPrompt(-1);$('nextPrompt').onclick=()=>stepPrompt(1);
   function openNote(id,fromNav){
