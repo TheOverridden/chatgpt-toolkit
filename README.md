@@ -1,4 +1,4 @@
-# ChatGPT Toolkit 1.2.1
+# ChatGPT Toolkit 1.2.2
 
 A self-contained Violentmonkey userscript for ChatGPT, with local conversation navigation, exports and productivity tools. No API keys, remote scripts, telemetry, or server-side transcript access.
 
@@ -83,3 +83,8 @@ Optional tokenizer comparison: install `tiktoken`, download the official vocabul
 - Indexed message jumps search toward the target instead of restarting at the top. Align the chat scroller directly, with bounded layout-settling retries; failed searches report uncertainty rather than jumping indefinitely.
 - The minimap includes readable message excerpts and small token-size indicators. The Commands button remains available if Ctrl+Alt+P conflicts with local shortcuts.
 - Dock sizing measures rich content and growing composer containers, and constrains the panel to the available gutter unless explicitly opened as an overlay.
+
+## 1.2.2 prompt and command reliability
+
+- Track the most recently selected prompt identity across repeated navigation, including clamped scroll boundaries. Search only newly loaded turns in the requested direction; no full scan is required for nearby prompts. Long virtualized searches remain bounded and best effort.
+- Command palette: search, click a result, use arrow keys/Enter, or click Run selected command. Palette navigation keys are handled before page-level keyboard shortcuts when focus is inside the palette.
