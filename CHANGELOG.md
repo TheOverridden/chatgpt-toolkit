@@ -1,3 +1,9 @@
+# 1.1.1 — Maintenance and update verification
+
+- Keep userscript identity, update endpoints, preferences and runtime behavior unchanged; advance version labels for an end-to-end update test.
+- Normalize text line endings with `.gitattributes` and include it in release archives.
+- Extend release validation and clarify installation and recovery instructions.
+
 # 1.1.0 — Release preparation
 
 - Add stable-release update and download metadata, draft-release CI, release builder, contribution and issue templates.
