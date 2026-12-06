@@ -71,6 +71,16 @@ with sync_playwright() as p, tempfile.TemporaryDirectory() as tmp:
     page.locator('#navresults .nav-item').first.get_by_role('button',name='Note',exact=True).click();click('noteDelete')
     assert 'No matching' in page.locator('#navresults').inner_text()
     assert json.loads(page.evaluate("k=>window.__testStore.get(k)",NOTE_KEY))=={}
+    # Rich content and multiline composer may occupy more of the right gutter.
+    click('navclose')
+    center(0)
+    page.evaluate("""()=>{const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.id='wide-diagram';svg.setAttribute('width','950');svg.setAttribute('height','80');document.querySelector('[data-message-id=m0]').append(svg)}""")
+    page.wait_for_timeout(1000)
+    assert page.locator('#ov-chat-toolkit .panel').evaluate("""p=>{const a=p.getBoundingClientRect(),b=document.querySelector('#wide-diagram').getBoundingClientRect();return getComputedStyle(p.getRootNode().host).visibility==='hidden'||a.left>=b.right}""")
+    page.evaluate("""()=>{document.querySelector('#wide-diagram').remove();const e=document.querySelector('#prompt-textarea'),wrap=document.createElement('div');wrap.id='tall-composer';wrap.style.cssText='width:850px;height:460px;position:relative;left:120px';e.before(wrap);wrap.append(e)}""")
+    page.wait_for_timeout(1000)
+    assert page.locator('#ov-chat-toolkit .panel').evaluate("""p=>{const a=p.getBoundingClientRect(),b=document.querySelector('#tall-composer').getBoundingClientRect();return getComputedStyle(p.getRootNode().host).visibility==='hidden'||a.left>=b.right}""")
+    print('PASS wide diagram and tall composer gutter bounds',flush=True)
     page.evaluate("window.__testPath='/';document.querySelector('#sc').replaceChildren()");page.wait_for_timeout(1400)
     assert not page.locator('#ov-chat-toolkit').is_visible()
     assert not errors,errors
