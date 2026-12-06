@@ -1,4 +1,4 @@
-# ChatGPT Toolkit 1.1.1
+# ChatGPT Toolkit 1.2.0
 
 A self-contained Violentmonkey userscript for ChatGPT, with local conversation navigation, exports and productivity tools. No API keys, remote scripts, telemetry, or server-side transcript access.
 
@@ -69,3 +69,10 @@ This is an unofficial project, not affiliated with OpenAI. ChatGPT interface cha
 - Expensive dock measurement is deferred during smooth-wheel animation; message controls refresh after scrolling or within a bounded delay. Native rendering stutters may still occur.
 
 Optional tokenizer comparison: install `tiktoken`, download the official vocabulary, set `O200K_VOCAB` to its path and run `python tests/test_tokenizer_reference.py`. The reference comparison has not been executed in the development environment (dependency and vocabulary unavailable). The JavaScript tokenizer is still an approximation; the probe reports differences rather than hiding them.
+
+## 1.2.0 advanced navigation
+
+- Navigator → Minimap: click a token-scaled message marker to jump. Blue markers are prompts, gray markers are replies; outlined markers intersect the viewport, stars mark bookmarks, N marks notes. Scan entire chat for unloaded messages; a partial index is labeled, not treated as complete. The map is a message-level overview, not a pixel-accurate scrollbar.
+- ↑/↓ Prompt in the dock: move to the previous or next indexed user message relative to the viewport center. Scan when an unloaded prompt is not indexed. The advanced control row can be hidden in Settings.
+- Commands button, or Alt+Shift+P when not assigned to an existing shortcut and outside editable fields: search actions, choose with arrows and Enter, Escape closes the dialog.
+- Note next to a message or in Navigator: edit up to 2,000 characters of private text. Search includes notes; the Notes tab filters indexed messages with notes. Notes are stored locally by conversation route and message ID, and can be deleted individually or cleared in Settings. Notes are separate from exports, settings backups and recovery snapshots; clearing site storage deletes them. Fallback message IDs may change. Site-local storage is not encrypted or a secure vault.
