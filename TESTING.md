@@ -1,3 +1,7 @@
+# 1.2.1 validation
+
+User reported that v1.2.0 forward prompts, minimap jumps, Firefox shortcut and rich-content/composer dock sizing had issues; notes and exporter worked in live use. The fixes are candidates pending CI and manual Firefox testing.
+
 # 1.2.0 validation
 
 - Added offline Chromium fixture for minimap, prompt stepping, command palette, private notes, route isolation and export privacy. Existing suites remain required. GitHub Actions results and live Firefox acceptance are pending.
