@@ -16,7 +16,12 @@ with sync_playwright() as p,tempfile.TemporaryDirectory() as tmp:
     page.locator('[data-message-id="m0"]').wait_for(timeout=18000)
     page.wait_for_timeout(1300)
     assert page.locator('#sc').evaluate('e=>e.scrollTop')<220
-    print('PASS bidirectional prompt stepping across unloaded turns without a scan',flush=True)
+    page.locator('#nextPrompt').click();page.locator('[data-message-id="m12"]').wait_for(timeout=24000);page.wait_for_timeout(1600)
+    page.locator('#nextPrompt').click();page.locator('[data-message-id="m18"]').wait_for(timeout=24000);page.wait_for_timeout(1600)
+    assert page.locator('#sc').evaluate('e=>e.scrollTop')>3000
+    page.locator('#previousPrompt').click();page.locator('[data-message-id="m12"]').wait_for(timeout=24000);page.wait_for_timeout(1600)
+    assert 1900<page.locator('#sc').evaluate('e=>e.scrollTop')<2900
+    print('PASS repeated bidirectional prompt stepping across unloaded turns without a scan',flush=True)
     page.locator('#format').select_option('json');
     with page.expect_download(timeout=45000) as info:page.locator('#export').click()
     path=Path(tmp)/'virtual.json';info.value.save_as(path);d=json.loads(path.read_text());assert d['messageCount']==20 and [r['turn'] for r in d['messages']]==list(range(1,21)),d;assert not d['warning'],d['warning'];page.wait_for_timeout(500)
